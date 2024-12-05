@@ -1,0 +1,21 @@
+import { Router } from "express";
+import {
+  createUser,
+  authenticateUser,
+  deleteUser,
+  getUser,
+  getUsers,
+  updateUser,
+} from "../controller/userController.js";
+import { upload } from "../middleware/multer.js";
+
+const userRouter = Router();
+
+userRouter.get("/users", getUsers);
+userRouter.post("/users/login", authenticateUser);
+userRouter.get("/users/:id", getUser);
+userRouter.post("/users", upload.single("picture"), createUser);
+userRouter.patch("/users/:id", upload.single("picture"), updateUser);
+userRouter.delete("/users/:id", deleteUser);
+
+export default userRouter;

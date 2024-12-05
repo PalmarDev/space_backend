@@ -1,0 +1,70 @@
+import mongoose, { Schema, Document } from "mongoose";
+
+export interface User extends Document {
+  name: string;
+  lastname: string;
+  email: string;
+  password: string;
+  phone: string;
+  softDelete: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date;
+}
+
+const customerSchema = new Schema<User>(
+  {
+    name: {
+      type: String,
+      required: true,
+      minlength: 3,
+      maxlength: 256,
+      validate: /^[A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+    },
+    lastname: {
+      type: String,
+      required: true,
+      minlength: 3,
+      maxlength: 256,
+      validate: /^[A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      validate: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    },
+    password: {
+      type: String,
+      required: true,
+      minlength: 8,
+      maxlength: 256,
+    },
+    phone: {
+      type: String,
+      required: true,
+      unique: true,
+      minlength: 9,
+      maxlength: 16,
+      validate: /^[0-9/+-/#]{16}$/,
+    },
+    softDelete: {
+      type: Boolean,
+      default: false,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+    collection: "customers",
+  },
+);
+
+const Customer = mongoose.model<User>("Customer", customerSchema);
+
+export default Customer;
