@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import Customer from "../model/customer.js";
+import Session from "../model/session.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import path from "path";
@@ -58,7 +59,20 @@ export const authenticateCustomer = async (
       algorithm: "RS256",
       expiresIn: "1h",
     });
-    res.status(200).json({ message: "Authentication successful", token });
+
+    // Crear la sesión
+    const session = new Session({
+      token,
+      userId: null,
+      customerId: customer._id,
+      ubication: {
+        ipAddress: req.ip,
+        userAgent: req.headers["user-agent"] || "unknown",
+      },
+    });
+    await session.save();
+
+    res.status(200).json({ message: "Authentication successful", session: session });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     res
@@ -66,6 +80,7 @@ export const authenticateCustomer = async (
       .json({ message: "Error authenticating customer", error: errorMessage });
   }
 };
+
 export const getCustomer = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;

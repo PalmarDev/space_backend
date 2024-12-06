@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import User from "../model/user.js";
+import Session from "../model/session.js";
 import fs from "fs/promises";
 import fs2 from "fs";
 import path from "path";
@@ -61,7 +62,20 @@ export const authenticateUser = async (req: Request, res: Response): Promise<voi
       algorithm: "RS256",
       expiresIn: "1h",
     });
-    res.status(200).json({ message: "Authentication successful", token });
+
+    // Crear la sesión
+    const session = new Session({
+      token,
+      userId: user._id,
+      customerId: null,
+      ubication: {
+        ipAddress: req.ip,
+        userAgent: req.headers["user-agent"] || "unknown",
+      },
+    });
+    await session.save();
+
+    res.status(200).json({ message: "Authentication successful", session: session });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ message: "Error authenticating user", error: errorMessage });
