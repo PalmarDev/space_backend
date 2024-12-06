@@ -133,12 +133,41 @@ export const getCustomers = async (_req: Request, res: Response): Promise<void> 
 export const updateCustomer = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const { name, lastname, email, password, phone } = req.body;
-    const updatedCustomer = await Customer.findByIdAndUpdate(
-      id,
-      { name, lastname, email, password, phone },
-      { new: true },
-    );
+    const { name, lastname, email, password, phone, verified, isActive, softDelete } =
+      req.body;
+
+    // Crear un objeto de actualización manualmente
+    const updateData: any = {
+      name,
+      lastname,
+      email,
+      phone,
+    };
+
+    // Encriptar la contraseña si está presente
+    if (password) {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      updateData.password = hashedPassword;
+    }
+
+    // Convertir valores booleanos correctamente
+    if (verified !== undefined) {
+      updateData.verified = verified === "true" || verified === true;
+    }
+
+    if (isActive !== undefined) {
+      updateData.isActive = isActive === "true" || isActive === true;
+    }
+
+    if (softDelete !== undefined) {
+      updateData.softDelete = softDelete === "true" || softDelete === true;
+    }
+
+    // Realizar la actualización
+    const updatedCustomer = await Customer.findByIdAndUpdate(id, updateData, {
+      new: true,
+    });
+
     if (!updatedCustomer) {
       res.status(404).json({ message: "Customer not found" });
     } else {

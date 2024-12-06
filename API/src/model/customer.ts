@@ -6,6 +6,8 @@ export interface User extends Document {
   email: string;
   password: string;
   phone: string;
+  verified: boolean;
+  isActive: boolean;
   softDelete: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -47,7 +49,15 @@ const customerSchema = new Schema<User>(
       unique: true,
       minlength: 9,
       maxlength: 16,
-      validate: /^[0-9/+-/#]{16}$/,
+      validate: /^[0-9/+#]{8,16}$/,
+    },
+    verified: {
+      type: Boolean,
+      default: false,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
     },
     softDelete: {
       type: Boolean,

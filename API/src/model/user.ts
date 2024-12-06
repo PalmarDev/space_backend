@@ -9,6 +9,8 @@ interface User extends Document {
   role: string;
   phone: string;
   picture: string;
+  verified: boolean;
+  isActive: boolean;
   softDelete: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -44,11 +46,19 @@ const userSchema = new Schema<User>(
       unique: true,
       validate: /^[0-9/+-/#]{18}$/,
     },
+    verified: {
+      type: Boolean,
+      default: false,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
     role: {
       type: String,
       required: true,
-      enum: ["user", "ds", "pm", "qa", "hr", "admin"],
-      default: "user",
+      enum: ["USER", "DS", "PM", "QA", "HR", "ADMIN"],
+      default: "USER",
     },
     picture: {
       type: String,
