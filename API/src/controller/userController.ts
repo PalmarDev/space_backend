@@ -58,24 +58,48 @@ export const authenticateUser = async (req: Request, res: Response): Promise<voi
       return;
     }
 
+    const ipAddress = req.ip;
+    const userAgent = req.headers["user-agent"] || "unknown";
+
+    let session = await Session.findOne({
+      userId: user._id,
+      "ubication.ipAddress": ipAddress,
+    });
+
     const token = jwt.sign({ id: user._id, role: user.role }, privateKey, {
       algorithm: "RS256",
       expiresIn: "1h",
     });
 
-    // Crear la sesión
-    const session = new Session({
-      token,
-      userId: user._id,
-      customerId: null,
-      ubication: {
-        ipAddress: req.ip,
-        userAgent: req.headers["user-agent"] || "unknown",
-      },
-    });
+    if (session) {
+      // Si la sesión existe y está expirada, actualizarla
+      const isExpired = session.expiretAt < new Date();
+      if (isExpired) {
+        session.token = token;
+        session.expiretAt = new Date(Date.now() + 1000 * 60 * 60); // 1 hora
+        session.updatedAt = new Date();
+      } else if (session.ubication.userAgent !== userAgent) {
+        // Si el agente de usuario es diferente, crear una nueva sesión
+        session = new Session({
+          token,
+          userId: user._id,
+          customerId: null,
+          ubication: { ipAddress, userAgent },
+        });
+      }
+    } else {
+      // Si no hay sesión, crear una nueva
+      session = new Session({
+        token,
+        userId: user._id,
+        customerId: null,
+        ubication: { ipAddress, userAgent },
+      });
+    }
+
     await session.save();
 
-    res.status(200).json({ message: "Authentication successful", session: session });
+    res.status(200).json({ message: "Authentication successful", session });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ message: "Error authenticating user", error: errorMessage });
