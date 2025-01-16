@@ -1,0 +1,90 @@
+import mongoose, { Schema, Document } from "mongoose";
+
+interface Product extends Document {
+  name: string;
+  type: string;
+  area: [string];
+  include: [string];
+  extra: [Schema.Types.ObjectId];
+  cost: number;
+  price: number;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date;
+  softDelete: boolean;
+}
+
+const productSchema = new Schema<Product>(
+  {
+    name: {
+      type: String,
+      required: true,
+      minlength: 3,
+      maxlength: 256,
+      match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+    },
+    type: {
+      type: String,
+      required: true,
+      enum: ["Basic", "Pro"],
+      match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+    },
+    area: {
+      type: [String],
+      required: true,
+      validate: {
+        validator: (values: string[]) =>
+          values.every((value) => /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/.test(value)),
+        message: "Cada elemento en 'area' debe ser una cadena válida.",
+      },
+    },
+    include: {
+      type: [String],
+      required: true,
+      validate: {
+        validator: (values: string[]) =>
+          values.every((value) => /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/.test(value)),
+        message: "Cada elemento en 'include' debe ser una cadena válida.",
+      },
+    },
+    extra: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Extra",
+        required: true,
+      },
+    ],
+    cost: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    price: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    isActive: {
+      type: Boolean,
+      required: true,
+    },
+    softDelete: {
+      type: Boolean,
+      default: false,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+    collection: "product",
+  },
+);
+
+const Product = mongoose.model<Product>("Product", productSchema);
+
+export default Product;

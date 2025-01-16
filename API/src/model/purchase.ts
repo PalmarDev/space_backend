@@ -1,0 +1,90 @@
+import mongoose, { Schema, Document } from "mongoose";
+
+export interface purchases extends Document {
+  customer: Schema.Types.ObjectId;
+  product: Schema.Types.ObjectId;
+  extras: [
+    {
+      extra: Schema.Types.ObjectId;
+      isActive: boolean;
+    },
+  ];
+  total: number;
+  status: string;
+  steps: [Schema.Types.ObjectId];
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date;
+  softDelete: boolean;
+}
+
+const purchaseSchema = new Schema<purchases>(
+  {
+    customer: {
+      type: Schema.Types.ObjectId,
+      ref: "Customer",
+      required: true,
+    },
+    product: {
+      type: Schema.Types.ObjectId,
+      ref: "Product",
+      required: true,
+    },
+    extras: [
+      {
+        extra: {
+          type: Schema.Types.ObjectId,
+          ref: "Extra",
+          required: true,
+        },
+        isActive: {
+          type: Boolean,
+          required: true,
+        },
+      },
+    ],
+    total: {
+      type: Number,
+      required: true,
+    },
+    status: {
+      type: String,
+      required: true,
+    },
+    steps: [
+      {
+        step: {
+          type: Schema.Types.ObjectId,
+          ref: "Step",
+          required: true,
+        },
+        isActive: {
+          type: Boolean,
+          required: true,
+        },
+      },
+    ],
+    isActive: {
+      type: Boolean,
+      required: true,
+    },
+    softDelete: {
+      type: Boolean,
+      default: false,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+    collection: "purchase",
+  },
+);
+
+const Purchase = mongoose.model<purchases>("Purchase", purchaseSchema);
+
+export default Purchase;
