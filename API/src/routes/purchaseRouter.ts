@@ -1,0 +1,20 @@
+import { Router } from "express";
+import {
+  createPurchase,
+  getPurchases,
+  getPurchaseById,
+  updatePurchase,
+  softDeletePurchase,
+  restorePurchase,
+} from "../controller/purchase.js";
+
+const router = Router();
+
+router.post("/purchases", createPurchase); // Crear una compra
+router.get("/purchases", getPurchases); // Obtener todas las compras
+router.get("/purchases/:id", getPurchaseById); // Obtener una compra por ID
+router.patch("/purchases/:id", updatePurchase); // Actualizar una compra
+router.delete("/purchases/:id", softDeletePurchase); // Eliminar una compra (soft delete)
+router.patch("/purchases/:id/restore", restorePurchase); // Restaurar una compra eliminada
+
+export default router;

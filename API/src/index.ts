@@ -7,19 +7,19 @@ import customerRouter from "./routes/customerRouter.js";
 import extraRouter from "./routes/extraRouter.js";
 import stepRouter from "./routes/stepRouter.js";
 import productRouter from "./routes/productRouter.js";
+import purchaseRouter from "./routes/purchaseRouter.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
 // CORS Configuration
 
-
 // Middleware
-const corsOptions ={
-  origin: ['https://space-creation.vercel.app', 'http://localhost:3000'], 
-  credentials:true,            //access-control-allow-credentials:true
-  optionSuccessStatus:200
-}
+const corsOptions = {
+  origin: ["https://space-creation.vercel.app", "http://localhost:3000"],
+  credentials: true, //access-control-allow-credentials:true
+  optionSuccessStatus: 200,
+};
 app.use(cors(corsOptions));
 
 app.use(express.json());
@@ -33,6 +33,7 @@ app.use("/space", customerRouter);
 app.use("/space", extraRouter);
 app.use("/space", stepRouter);
 app.use("/space", productRouter);
+app.use("/space", purchaseRouter);
 
 // Start Server
 app.listen(PORT, () => {
