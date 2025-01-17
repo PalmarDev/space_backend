@@ -5,8 +5,16 @@ import { Request, Response } from "express";
 // Crear un nuevo paso
 export const createStep = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { name, information } = req.body;
-    const step = new Step({ name, information, isActive: true });
+    const {
+      name,
+      information: [],
+      content: [],
+    } = req.body;
+    const step = new Step({
+      name,
+      information: [{ status: "", isComplete: false }],
+      content: [{ file: "", text: "", date: new Date() }],
+    });
     await step.save();
     res.status(201).json({ success: true, data: step });
   } catch (error) {
