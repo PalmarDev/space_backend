@@ -28,6 +28,7 @@ const productSchema = new Schema<Extra>(
     items: [
       {
         type: String,
+
         validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
       },
     ],
