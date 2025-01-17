@@ -11,7 +11,6 @@ export interface purchases extends Document {
   ];
   total: number;
   status: string;
-  steps: [Schema.Types.ObjectId];
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -52,19 +51,6 @@ const purchaseSchema = new Schema<purchases>(
       type: String,
       required: true,
     },
-    steps: [
-      {
-        step: {
-          type: Schema.Types.ObjectId,
-          ref: "Step",
-          required: true,
-        },
-        isActive: {
-          type: Boolean,
-          required: true,
-        },
-      },
-    ],
     isActive: {
       type: Boolean,
       required: true,
