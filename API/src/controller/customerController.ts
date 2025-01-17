@@ -12,23 +12,29 @@ const publicKey = fs.readFileSync(path.resolve("keys", "public.pem"), "utf8");
 
 export const createCustomer = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { name, lastname, email, password, phone } = req.body;
+    const { name, lastname, email, password, confirmPassword, phone, skype, address  } = req.body;
 
-    // Encriptar con bcrypt directamente
-    const hashedPassword = await bcrypt.hash(password, 10);
+    if ( password === confirmPassword ) {
+        // Encriptar con bcrypt directamente
+      const hashedPassword = await bcrypt.hash(password, 10);
 
-    const newCustomer = new Customer({
-      name,
-      lastname,
-      email,
-      password: hashedPassword,
-      phone,
-    });
-    await newCustomer.save();
+      const newCustomer = new Customer({
+        name,
+        lastname,
+        email,
+        password: hashedPassword,
+        phone,
+        skype,
+        address
+      });
+      await newCustomer.save();
 
-    res
-      .status(201)
-      .json({ message: "Customer created successfully", customer: newCustomer });
+      res
+        .status(201)
+        .json({ message: "Customer created successfully", customer: newCustomer });
+      } else {
+        res.status(400).json({ message: "Passwords do not match" });
+      }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ message: "Error creating customer", error: errorMessage });

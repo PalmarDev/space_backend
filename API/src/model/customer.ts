@@ -5,8 +5,11 @@ export interface User extends Document {
   lastname: string;
   email: string;
   password: string;
+  confirmPassword: string;
   phone: string;
   skype: string;
+  address: string;
+  birthdate: Date;
   verified: boolean;
   isActive: boolean;
   softDelete: boolean;
@@ -56,7 +59,12 @@ const customerSchema = new Schema<User>(
       type: String,
       required: true,
       unique: true,
-      validate: /^[0-9/+#a-zA-ZáéíóúñÑ]$/,
+      validate: /^[0-9/+#a-zA-ZáéíóúñÑ]+$/
+    },
+    address:{
+      type: String,
+      required: true,
+      validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
     },
     verified: {
       type: Boolean,

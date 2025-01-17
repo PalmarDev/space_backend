@@ -11,8 +11,16 @@ import productRouter from "./routes/productRouter.js";
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+// CORS Configuration
+
+
 // Middleware
-app.use(cors());
+
+
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  next();
+});
 app.use(express.json());
 
 // Database Connection
