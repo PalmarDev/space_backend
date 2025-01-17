@@ -15,12 +15,13 @@ const PORT = process.env.PORT || 4000;
 
 
 // Middleware
+const corsOptions ={
+  origin: ['https://space-creation.vercel.app', 'http://localhost:3000'], 
+  credentials:true,            //access-control-allow-credentials:true
+  optionSuccessStatus:200
+}
+app.use(cors(corsOptions));
 
-
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  next();
-});
 app.use(express.json());
 
 // Database Connection
