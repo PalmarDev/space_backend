@@ -48,7 +48,7 @@ const productSchema = new Schema<Product>(
       required: true,
       validate: {
         validator: (values: string[]) =>
-          values.every((value) => /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/.test(value)),
+          values.every((value) => /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ-\s]+$/.test(value)),
         message: "Cada elemento en 'include' debe ser una cadena válida.",
       },
     },
