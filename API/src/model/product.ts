@@ -56,7 +56,6 @@ const productSchema = new Schema<Product>(
       {
         type: Schema.Types.ObjectId,
         ref: "Extra",
-        required: true,
       },
     ],
     cost: {
