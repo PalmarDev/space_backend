@@ -3,7 +3,7 @@ import mongoose, { Schema, Document } from "mongoose";
 interface Product extends Document {
   name: string;
   type: string;
-  area: [string];
+  area: [{ nameArea: string; isActive: boolean }];
   include: [string];
   extra: [Schema.Types.ObjectId];
   cost: number;
@@ -30,15 +30,19 @@ const productSchema = new Schema<Product>(
       enum: ["Basic", "Pro"],
       match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
     },
-    area: {
-      type: [String],
-      required: true,
-      validate: {
-        validator: (values: string[]) =>
-          values.every((value) => /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/.test(value)),
-        message: "Cada elemento en 'area' debe ser una cadena válida.",
+    area: [
+      {
+        nameArea: {
+          type: String,
+          required: true,
+          validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+        },
+        isActive: {
+          type: Boolean,
+          required: true,
+        },
       },
-    },
+    ],
     include: {
       type: [String],
       required: true,

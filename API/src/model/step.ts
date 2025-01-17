@@ -1,8 +1,10 @@
+import { text } from "body-parser";
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface Step extends Document {
   name: string;
-  information: string;
+  information: [{ status: string; isComplete: boolean }];
+  content: [{ file: string; text: string; date: Date }];
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date;
@@ -16,11 +18,32 @@ const stepSchema = new Schema<Step>(
       required: true,
       validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
     },
-    information: {
-      type: String,
-      required: true,
-      validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
-    },
+    information: [
+      {
+        status: {
+          type: String,
+          required: true,
+          validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+        },
+        isComplete: {
+          type: Boolean,
+          required: true,
+        },
+      },
+    ],
+    content: [
+      {
+        file: {
+          type: String,
+        },
+        text: {
+          type: String,
+        },
+        date: {
+          type: Date,
+        },
+      },
+    ],
     deletedAt: {
       type: Date,
       default: null,
