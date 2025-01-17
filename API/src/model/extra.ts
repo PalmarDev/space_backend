@@ -23,13 +23,11 @@ const productSchema = new Schema<Extra>(
     },
     description: {
       type: String,
-      required: true,
       validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
     },
     items: [
       {
         type: String,
-        required: true,
         validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
       },
     ],

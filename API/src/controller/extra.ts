@@ -9,8 +9,8 @@ export const createProduct = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { name, cost, price } = req.body;
-    const product = new Extra({ name, cost, price, isActive: true });
+    const { name, cost, price, description, items } = req.body;
+    const product = new Extra({ name, cost, price, description, items, isActive: true });
     await product.save();
     res.status(201).json({ success: true, data: product });
   } catch (error) {
@@ -90,13 +90,11 @@ export const softDeleteProduct = async (
       res.status(404).json({ success: false, message: "Producto no encontrado" });
       return;
     }
-    res
-      .status(200)
-      .json({
-        success: true,
-        message: "Producto eliminado correctamente",
-        data: product,
-      });
+    res.status(200).json({
+      success: true,
+      message: "Producto eliminado correctamente",
+      data: product,
+    });
   } catch (error) {
     next(error);
   }
@@ -119,13 +117,11 @@ export const restoreProduct = async (
       res.status(404).json({ success: false, message: "Producto no encontrado" });
       return;
     }
-    res
-      .status(200)
-      .json({
-        success: true,
-        message: "Producto restaurado correctamente",
-        data: product,
-      });
+    res.status(200).json({
+      success: true,
+      message: "Producto restaurado correctamente",
+      data: product,
+    });
   } catch (error) {
     next(error);
   }
