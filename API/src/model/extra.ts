@@ -28,18 +28,19 @@ const productSchema = new Schema<Extra>(
     items: [
       {
         type: String,
+
         validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
       },
     ],
     cost: {
       type: Number,
       required: true,
-      validate: /^[0-9]+$/,
+      validate: /^[0-9.]+$/,
     },
     price: {
       type: Number,
       required: true,
-      validate: /^[0-9]+$/,
+      validate: /^[0-9.]+$/,
     },
     deletedAt: {
       type: Date,
