@@ -19,11 +19,11 @@ const productSchema = new Schema<Extra>(
       required: true,
       minlength: 3,
       maxlength: 256,
-      validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+      validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ°\s]+$/,
     },
     description: {
       type: String,
-      validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+      validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ°\s]+$/,
     },
     items: [
       {
@@ -34,12 +34,12 @@ const productSchema = new Schema<Extra>(
     cost: {
       type: Number,
       required: true,
-      validate: /^[0-9]+$/,
+      validate: /^[0-9.]+$/,
     },
     price: {
       type: Number,
       required: true,
-      validate: /^[0-9]+$/,
+      validate: /^[0-9.]+$/,
     },
     deletedAt: {
       type: Date,
