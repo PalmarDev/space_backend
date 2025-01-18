@@ -12,7 +12,7 @@ const publicKey = fs.readFileSync(path.resolve("keys", "public.pem"), "utf8");
 
 export const createCustomer = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { name, lastname, email, password, confirmPassword, phone, skype, address  } = req.body;
+    const { name, lastname, email, password, confirmPassword, phone, skype, address, birthdate  } = req.body;
 
     if ( password === confirmPassword ) {
         // Encriptar con bcrypt directamente
@@ -25,7 +25,8 @@ export const createCustomer = async (req: Request, res: Response): Promise<void>
         password: hashedPassword,
         phone,
         skype,
-        address
+        address,
+        birthdate
       });
       await newCustomer.save();
 

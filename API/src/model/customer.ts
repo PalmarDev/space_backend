@@ -6,7 +6,7 @@ export interface User extends Document {
   email: string;
   password: string;
   confirmPassword: string;
-  phone: string;
+  phone: [string, string];
   skype: string;
   address: string;
   birthdate: Date;
@@ -47,14 +47,20 @@ const customerSchema = new Schema<User>(
       minlength: 8,
       maxlength: 256,
     },
-    phone: {
-      type: String,
-      required: true,
-      unique: true,
-      minlength: 9,
-      maxlength: 16,
-      validate: /^[0-9/+#]{8,16}$/,
-    },
+    phone: [
+      {
+        areaCode: {
+          type: String,
+          required: true,
+          validate: /^[0-9+]+$/,
+        },
+        number: {
+          type: String,
+          required: true,
+          validate: /^[0-9]+$/,
+        },
+      },
+    ],
     skype: {
       type: String,
       required: true,
@@ -65,6 +71,10 @@ const customerSchema = new Schema<User>(
       type: String,
       required: true,
       validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+    },
+    birthdate: {
+      type: Date,
+      required: true,
     },
     verified: {
       type: Boolean,

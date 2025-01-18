@@ -9,7 +9,7 @@ export const createProduct = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { name, type, area, include, extra, cost, price, isActive } = req.body;
+    const { name, type, area, include, extra, cost, price, picture, isActive } = req.body;
 
     // Validar `area`
     if (area && Array.isArray(area)) {
@@ -60,6 +60,7 @@ export const createProduct = async (
       extra,
       cost,
       price,
+      picture,
       isActive,
     });
 

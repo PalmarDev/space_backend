@@ -8,6 +8,7 @@ interface Product extends Document {
   extra: [Schema.Types.ObjectId];
   cost: number;
   price: number;
+  picture: string;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -67,6 +68,10 @@ const productSchema = new Schema<Product>(
       type: Number,
       required: true,
       min: 0,
+    },
+    picture: {
+      type: String,
+      required: true,
     },
     isActive: {
       type: Boolean,
