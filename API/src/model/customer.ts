@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface User extends Document {
+  _id: Schema.Types.ObjectId;
   name: string;
   lastname: string;
   email: string;
@@ -65,9 +66,9 @@ const customerSchema = new Schema<User>(
       type: String,
       required: true,
       unique: true,
-      validate: /^[0-9/+#a-zA-ZáéíóúñÑ]+$/
+      validate: /^[0-9/+#a-zA-ZáéíóúñÑ]+$/,
     },
-    address:{
+    address: {
       type: String,
       required: true,
       validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,

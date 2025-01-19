@@ -2,6 +2,7 @@ import { text } from "body-parser";
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface Step extends Document {
+  _id: Schema.Types.ObjectId;
   name: string;
   information: [{ status: string; isComplete: boolean }];
   content: [{ file: string; text: string; date: Date }];

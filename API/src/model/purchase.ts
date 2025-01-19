@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface purchases extends Document {
+  _id: Schema.Types.ObjectId;
   customer: Schema.Types.ObjectId;
   product: Schema.Types.ObjectId;
   extras: [
