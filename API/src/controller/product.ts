@@ -11,30 +11,6 @@ export const createProduct = async (
   try {
     const { name, type, area, include, extra, cost, price, picture, isActive } = req.body;
 
-    // Validar `area`
-    if (area && Array.isArray(area)) {
-      const isValidArea = area.every(
-        (item: { nameArea: string; isActive: boolean }) =>
-          item.nameArea &&
-          typeof item.nameArea === "string" &&
-          /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\\s]+$/.test(item.nameArea) &&
-          typeof item.isActive === "boolean",
-      );
-      if (!isValidArea) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "El campo 'area' tiene un formato inválido.",
-          });
-        return;
-      }
-    } else {
-      res
-        .status(400)
-        .json({ success: false, message: "El campo 'area' debe ser un array válido." });
-      return;
-    }
 
     // Validar `extra`
     if (extra && extra.length > 0) {
@@ -80,26 +56,6 @@ export const updateProduct = async (
   try {
     const { id } = req.params;
     const updates = req.body;
-
-    // Validar `area` si está presente
-    if (updates.area) {
-      const isValidArea = updates.area.every(
-        (item: { nameArea: string; isActive: boolean }) =>
-          item.nameArea &&
-          typeof item.nameArea === "string" &&
-          /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\\s]+$/.test(item.nameArea) &&
-          typeof item.isActive === "boolean",
-      );
-      if (!isValidArea) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "El campo 'area' tiene un formato inválido.",
-          });
-        return;
-      }
-    }
 
     // Validar `extra` si está presente
     if (updates.extra) {

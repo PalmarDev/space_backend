@@ -9,6 +9,16 @@ export interface purchases extends Document {
       isActive: boolean;
     },
   ];
+  selectedAreas: [
+    {
+      nameArea: string;
+      isActive: boolean;
+    },
+    {
+      nameArea: string;
+      isActive: boolean;
+    }
+];
   total: number;
   status: string;
   isActive: boolean;
@@ -35,6 +45,28 @@ const purchaseSchema = new Schema<purchases>(
         extra: {
           type: Schema.Types.ObjectId,
           ref: "Extra",
+          required: true,
+        },
+        isActive: {
+          type: Boolean,
+          required: true,
+        },
+      },
+    ],
+    selectedAreas: [
+      {
+        nameArea: {
+          type: String,
+          required: true,
+        },
+        isActive: {
+          type: Boolean,
+          required: true,
+        },
+      },
+      {
+        nameArea: {
+          type: String,
           required: true,
         },
         isActive: {

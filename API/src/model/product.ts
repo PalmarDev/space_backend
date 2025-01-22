@@ -3,7 +3,7 @@ import mongoose, { Schema, Document } from "mongoose";
 interface Product extends Document {
   name: string;
   type: string;
-  area: [{ nameArea: string; isActive: boolean }];
+  area: number;
   include: [string];
   extra: [Schema.Types.ObjectId];
   cost: number;
@@ -31,19 +31,11 @@ const productSchema = new Schema<Product>(
       enum: ["Basic", "Pro"],
       match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
     },
-    area: [
-      {
-        nameArea: {
-          type: String,
-          required: true,
-          validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
-        },
-        isActive: {
-          type: Boolean,
-          required: true,
-        },
-      },
-    ],
+    area: {
+      type: Number,
+      required: true,
+      match: /^[0-9]+$/,
+    },
     include: {
       type: [String],
       required: true,
