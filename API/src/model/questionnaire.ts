@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface Questionnaire extends Document {
+  _id: Schema.Types.ObjectId;
   type: string;
   background: string;
   questions: [

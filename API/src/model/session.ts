@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 interface Session extends Document {
+  _id: Schema.Types.ObjectId;
   token: string;
   userId: string;
   customerId: string;

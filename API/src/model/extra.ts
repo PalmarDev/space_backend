@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface Extra extends Document {
+  _id: Schema.Types.ObjectId;
   name: string;
   description: string;
   items: [string];

@@ -8,6 +8,7 @@ import extraRouter from "./routes/extraRouter.js";
 import stepRouter from "./routes/stepRouter.js";
 import productRouter from "./routes/productRouter.js";
 import purchaseRouter from "./routes/purchaseRouter.js";
+import stripeRouter from "./routes/stripeRouter.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -28,6 +29,7 @@ app.use("/space", extraRouter);
 app.use("/space", stepRouter);
 app.use("/space", productRouter);
 app.use("/space", purchaseRouter);
+app.use("/space", stripeRouter);
 
 // Start Server
 app.listen(PORT, () => {

@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 interface User extends Document {
-  _id: string;
+  _id: Schema.Types.ObjectId;
   name: string;
   lastname: string;
   email: string;

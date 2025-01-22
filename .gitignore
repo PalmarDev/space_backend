@@ -1,4 +1,4 @@
 API/node_modules
 API/dist
-API/src/.env
+API/.env
 API/keys
