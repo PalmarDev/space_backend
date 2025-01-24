@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET } from "../config/dotenv";
+import { STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET } from "../config/dotenv.js";
 import Purchase from "../model/purchase.js";
 import StripeTransaction from "../model/stripeTransaction.js";
 
