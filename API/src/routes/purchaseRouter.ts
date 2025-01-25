@@ -8,7 +8,6 @@ import {
   updatePurchase,
   softDeletePurchase,
   restorePurchase,
-  getPurchasesByCustomerId,
 } from "../controller/purchase.js";
 
 const router = Router();
