@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Purchase from "../model/purchase.js";
 import Product from "../model/product.js";
 import Extra from "../model/extra.js";
+import { get } from "axios";
 
 // Crear una nueva compra
 export const createPurchase = async (
@@ -11,12 +12,28 @@ export const createPurchase = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { customer, product, extras, status, isActive } = req.body;
+    const { customer, product, extras, status, isActive, selectedAreas } = req.body;
+
+    // Validar datos requeridos
+    if (!customer || !product || !selectedAreas || !Array.isArray(selectedAreas)) {
+      res.status(400).json({ success: false, message: "Datos incompletos" });
+      return;
+    }
 
     // Verificar que el producto exista
     const foundProduct = await Product.findById(product).lean();
     if (!foundProduct) {
       res.status(404).json({ success: false, message: "Producto no encontrado" });
+      return;
+    }
+
+    // Verificar que las áreas seleccionadas sean válidas
+    const validAreas = selectedAreas.every(
+      (area: { nameArea: string; isActive: boolean }) =>
+        typeof area.nameArea === "string" && typeof area.isActive === "boolean",
+    );
+    if (!validAreas) {
+      res.status(400).json({ success: false, message: "Áreas seleccionadas no válidas" });
       return;
     }
 
@@ -40,16 +57,21 @@ export const createPurchase = async (
     // Calcular el total
     const total = foundProduct.price + extrasTotal;
 
+    // Crear la compra
     const purchase = new Purchase({
       customer,
       product,
       extras,
       total,
       status,
+      selectedAreas,
       isActive,
     });
 
+    // Guardar la compra en la base de datos
     await purchase.save();
+
+    // Enviar respuesta al cliente
     res.status(201).json({ success: true, data: purchase });
   } catch (error) {
     next(error);
@@ -212,6 +234,30 @@ export const restorePurchase = async (
       message: "Compra restaurada correctamente",
       data: purchase,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPurchasesByCustomerId = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    const purchases = await Purchase.find({ customer: id })
+      .populate("customer")
+      .populate("product")
+      .populate("extras.extra");
+
+    if (!purchases) {
+      res.status(404).json({ success: false, message: "Compra no encontrada" });
+      return;
+    }
+
+    res.status(200).json({ success: true, data: purchases });
   } catch (error) {
     next(error);
   }
