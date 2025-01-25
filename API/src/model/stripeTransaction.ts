@@ -3,6 +3,7 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface StripeTransaction extends Document {
   _id: Schema.Types.ObjectId;
   purchase: Schema.Types.ObjectId;
+  sessionId: string;
   paymentIntentId: string;
   status: string;
   amount: number;
@@ -20,12 +21,17 @@ const stripeTransactionSchema = new Schema<StripeTransaction>(
       ref: "Purchase",
       required: true,
     },
-    paymentIntentId: {
+    sessionId: {
       type: String,
-      required: true,
+      required: true, // Este campo será obligatorio
+    },
+    paymentIntentId: {
+      type: String, // Ahora es opcional
+      required: false,
     },
     status: {
       type: String,
+      enum: ["created", "succeeded", "failed"],
       required: true,
     },
     amount: {
@@ -35,14 +41,6 @@ const stripeTransactionSchema = new Schema<StripeTransaction>(
     currency: {
       type: String,
       required: true,
-    },
-    softDelete: {
-      type: Boolean,
-      default: false,
-    },
-    deletedAt: {
-      type: Date,
-      default: null,
     },
   },
   {

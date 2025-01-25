@@ -8,6 +8,7 @@ import {
   updatePurchase,
   softDeletePurchase,
   restorePurchase,
+  getPurchasesByCustomerId,
 } from "../controller/purchase.js";
 
 const router = Router();
@@ -20,5 +21,7 @@ router.get("/purchases/customer/:customerId/purchase/:id", getPurchaseByCustomer
 router.patch("/purchases/:id", updatePurchase); // Actualizar una compra
 router.delete("/purchases/:id", softDeletePurchase); // Eliminar una compra (soft delete)
 router.patch("/purchases/:id/restore", restorePurchase); // Restaurar una compra eliminada
+
+router.get("/purchases/customer/:id", getPurchasesByCustomerId);
 
 export default router;

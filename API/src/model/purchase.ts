@@ -18,8 +18,8 @@ export interface purchases extends Document {
     {
       nameArea: string;
       isActive: boolean;
-    }
-];
+    },
+  ];
   total: number;
   status: string;
   isActive: boolean;
@@ -55,16 +55,6 @@ const purchaseSchema = new Schema<purchases>(
       },
     ],
     selectedAreas: [
-      {
-        nameArea: {
-          type: String,
-          required: true,
-        },
-        isActive: {
-          type: Boolean,
-          required: true,
-        },
-      },
       {
         nameArea: {
           type: String,
