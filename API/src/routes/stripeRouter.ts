@@ -1,6 +1,11 @@
 import express from "express";
 import bodyParser from "body-parser";
-import { processPurchase, handleStripeWebhook } from "../controller/stripeController.js";
+import {
+  processPurchase,
+  handleStripeWebhook,
+  getStripeTransactionsBySessionId,
+  upodateTransaction,
+} from "../controller/stripeController.js";
 
 const router = express.Router();
 
@@ -25,5 +30,9 @@ router.post(
     }
   },
 );
+
+router.get("/transactions/:sessionId", getStripeTransactionsBySessionId);
+
+router.patch("/transactions/:id", upodateTransaction);
 
 export default router;

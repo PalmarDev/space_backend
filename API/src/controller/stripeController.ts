@@ -110,3 +110,39 @@ export const handleStripeWebhook = async (body: Buffer, sig: string) => {
     }
   }
 };
+
+export const getStripeTransactionsBySessionId = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const { sessionId } = req.params;
+    const transactions = await StripeTransaction.find({ sessionId });
+    res.status(200).json({ success: true, data: transactions });
+  } catch (error) {
+    console.error("Error al obtener transacciones:", error);
+    res.status(500).json({ success: false, message: "Error al obtener transacciones" });
+  }
+};
+
+export const upodateTransaction = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    const transaction = await StripeTransaction.findByIdAndUpdate(
+      id,
+      { status },
+      { new: true },
+    );
+    if (!transaction) {
+      res.status(404).json({ success: false, message: "Transacción no encontrada" });
+      return;
+    }
+    res.status(200).json({ success: true, data: transaction });
+  } catch (error) {
+    console.error("Error al actualizar la transacción:", error);
+    res
+      .status(500)
+      .json({ success: false, message: "Error al actualizar la transacción" });
+  }
+};
