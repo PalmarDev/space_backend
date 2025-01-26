@@ -34,20 +34,26 @@ export const createPurchase = async (
 
     // Verificar que los extras existan y calcular el precio total de los extras
     let extrasTotal = 0;
-    if (extras && extras.length > 0) {
-      for (const item of extras) {
-        const foundExtra = await Extra.findById(item.extra).lean();
-        if (!foundExtra) {
-          res
-            .status(404)
-            .json({ success: false, message: `Extra no encontrado: ${item.extra}` });
-          return;
-        }
-        if (item.isActive) {
+if (extras && extras.length > 0) {
+  for (const item of extras) {
+    const foundExtra = await Extra.findById(item.extra).lean();
+    if (!foundExtra) {
+      res
+        .status(404)
+        .json({ success: false, message: `Extra no encontrado: ${item.extra}` });
+      return;
+    }
+    if (item.isActive) {
+      if (product === "678ecf137cc5aeb76b514e98" || product === "678ecf1e7cc5aeb76b514e9c") {
+        if (extras.indexOf(item) !== 1 && extras.indexOf(item) !== 2) {
           extrasTotal += foundExtra.price;
         }
+      } else {
+        extrasTotal += foundExtra.price;
       }
     }
+  }
+}
 
     // Calcular el total
     const total = foundProduct.price + extrasTotal;
