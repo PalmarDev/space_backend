@@ -10,95 +10,99 @@ import "dotenv/config";
 const privateKey = fs.readFileSync(path.resolve("keys", "private.pem"), "utf8");
 const publicKey = fs.readFileSync(path.resolve("keys", "public.pem"), "utf8");
 
-export const createCustomer = async (req: Request, res: Response): Promise<void> => {
+import crypto from "crypto";
+
+export const createCustomer = async (req: Request, res: Response) => {
   try {
-    const { name, lastname, email, password, confirmPassword, phone, skype, address, birthdate  } = req.body;
+    const {
+      name,
+      lastname,
+      email,
+      password,
+      confirmPassword,
+      phone,
+      skype,
+      address,
+      birthdate,
+    } = req.body; // Geolocation eliminado
 
-    if ( password === confirmPassword ) {
-        // Encriptar con bcrypt directamente
-      const hashedPassword = await bcrypt.hash(password, 10);
+    // Verificar si las contraseñas coinciden
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match" });
+    }
 
-      const newCustomer = new Customer({
-        name,
-        lastname,
-        email,
-        password: hashedPassword,
-        phone,
-        skype,
-        address,
-        birthdate
-      });
-      await newCustomer.save();
+    // Verificar contraseña con MD5 y luego encriptar con bcrypt
+    const hashedPasswordMD5 = crypto.createHash("md5").update(password).digest("hex");
+    const hashedPasswordBcrypt = await bcrypt.hash(hashedPasswordMD5, 10);
 
-      res
-        .status(201)
-        .json({ message: "Customer created successfully", customer: newCustomer });
-      } else {
-        res.status(400).json({ message: "Passwords do not match" });
-      }
+    const newCustomer = new Customer({
+      name,
+      lastname,
+      email,
+      password: hashedPasswordBcrypt,
+      phone,
+      skype,
+      address,
+      birthdate,
+    });
+
+    await newCustomer.save();
+
+    res
+      .status(201)
+      .json({ message: "Customer created successfully", customer: newCustomer });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ message: "Error creating customer", error: errorMessage });
   }
 };
 
-export const authenticateCustomer = async (
-  req: Request,
-  res: Response,
-): Promise<void> => {
+export const authenticateCustomer = async (req: Request, res: Response) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, geolocation } = req.body;
     const customer = await Customer.findOne({ email });
 
     if (!customer) {
-      res.status(401).json({ message: "Invalid email or password" });
-      return;
+      return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    const isMatch = await bcrypt.compare(password, customer.password);
+    // Verificar contraseña
+    const hashedPasswordMD5 = crypto.createHash("md5").update(password).digest("hex");
+    const isMatch = await bcrypt.compare(hashedPasswordMD5, customer.password);
 
     if (!isMatch) {
-      res.status(401).json({ message: "Invalid email or password" });
-      return;
+      return res.status(401).json({ message: "Invalid email or password" });
     }
 
     const ipAddress = req.ip;
     const userAgent = req.headers["user-agent"] || "unknown";
 
-    let session = await Session.findOne({
-      customerId: customer._id,
-      "ubication.ipAddress": ipAddress,
-    });
-
+    // Generar token JWT
     const token = jwt.sign({ id: customer._id }, privateKey, {
       algorithm: "RS256",
       expiresIn: "1h",
     });
 
-    if (session) {
-      // Si la sesión existe y está expirada, actualizarla
-      const isExpired = session.expiretAt < new Date();
-      if (isExpired) {
-        session.token = token;
-        session.expiretAt = new Date(Date.now() + 1000 * 60 * 60); // 1 hora
-        session.updatedAt = new Date();
-      } else if (session.ubication.userAgent !== userAgent) {
-        // Si el agente de usuario es diferente, crear una nueva sesión
-        session = new Session({
-          token,
-          userId: null,
-          customerId: customer._id,
-          ubication: { ipAddress, userAgent },
-        });
-      }
-    } else {
-      // Si no hay sesión, crear una nueva
+    // Manejo de la sesión
+    let session = await Session.findOne({
+      customerId: customer._id,
+      "ubication.ipAddress": ipAddress,
+    });
+
+    if (!session) {
+      // Crear nueva sesión
       session = new Session({
         token,
-        userId: null,
         customerId: customer._id,
-        ubication: { ipAddress, userAgent },
+        ubication: { ipAddress, userAgent, geolocation },
       });
+    } else {
+      // Actualizar sesión existente
+      session.token = token;
+      session.updatedAt = new Date();
+      session.ubication = {
+        ...session.ubication,
+      };
     }
 
     await session.save();
