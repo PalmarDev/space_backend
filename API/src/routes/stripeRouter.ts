@@ -4,7 +4,7 @@ import {
   processPurchase,
   handleStripeWebhook,
   getStripeTransactionsBySessionId,
-  upodateTransaction,
+  updateTransaction,
 } from "../controller/stripeController.js";
 
 const router = express.Router();
@@ -33,6 +33,6 @@ router.post(
 
 router.get("/transactions/:sessionId", getStripeTransactionsBySessionId);
 
-router.patch("/transactions/:id", upodateTransaction);
+router.patch("/transactions/:id", updateTransaction);
 
 export default router;

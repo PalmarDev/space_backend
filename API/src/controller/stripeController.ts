@@ -125,7 +125,7 @@ export const getStripeTransactionsBySessionId = async (
   }
 };
 
-export const upodateTransaction = async (req: Request, res: Response): Promise<void> => {
+export const updateTransaction = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
     const { status } = req.body;
