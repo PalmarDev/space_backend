@@ -3,8 +3,8 @@ import mongoose, { Schema, Document } from "mongoose";
 interface Session extends Document {
   _id: Schema.Types.ObjectId;
   token: string;
-  userId: string;
-  customerId: string;
+  userId: Schema.Types.ObjectId;
+  customerId: Schema.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
   expiretAt: Date;
@@ -21,11 +21,13 @@ const sessionSchema = new Schema<Session>(
       required: true,
     },
     userId: {
-      type: String,
+      type: Schema.Types.ObjectId,
+      ref: "User",
       required: false,
     },
     customerId: {
-      type: String,
+      type: Schema.Types.ObjectId,
+      ref: "Customer",
       required: false,
     },
     createdAt: {
@@ -43,6 +45,7 @@ const sessionSchema = new Schema<Session>(
     ubication: {
       ipAddress: String,
       userAgent: String,
+      geolocation: String,
     },
   },
   {
