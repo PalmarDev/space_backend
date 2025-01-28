@@ -73,41 +73,81 @@ export const processPurchase = async (
   }
 };
 
-export const handleStripeWebhook = async (body: Buffer, sig: string) => {
-  const event = stripe.webhooks.constructEvent(body, sig, STRIPE_WEBHOOK_SECRET);
+export const stripeWebhookHandler = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const sig = req.headers["stripe-signature"];
 
-  if (event.type === "payment_intent.succeeded") {
-    const paymentIntent = event.data.object as Stripe.PaymentIntent;
-    const transaction = await StripeTransaction.findOne({
-      paymentIntentId: paymentIntent.id,
-    });
-    if (transaction) {
-      transaction.status = "succeeded";
-      await transaction.save();
-
-      const purchase = await Purchase.findById(transaction.purchase);
-      if (purchase) {
-        purchase.status = "Success";
-        await purchase.save();
-      }
-    }
+  if (!sig) {
+    res.status(400).send("Missing Stripe signature");
+    return;
   }
 
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
+  let event: Stripe.Event;
 
-    const transaction = await StripeTransaction.findOne({ sessionId: session.id });
-    if (transaction) {
-      transaction.paymentIntentId = session.payment_intent as string; // Asigna el paymentIntentId
-      transaction.status = "succeeded";
-      await transaction.save();
+  try {
+    event = stripe.webhooks.constructEvent(req.body, sig, STRIPE_WEBHOOK_SECRET);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error("Stripe webhook signature verification failed:", message);
+    res.status(400).send(`Webhook Error: ${message}`);
+    return;
+  }
 
-      const purchase = await Purchase.findById(transaction.purchase);
-      if (purchase) {
-        purchase.status = "Success";
-        await purchase.save();
+  switch (event.type) {
+    case "checkout.session.completed": {
+      const session = event.data.object as Stripe.Checkout.Session;
+
+      try {
+        const transaction = await StripeTransaction.findOne({ sessionId: session.id });
+        if (transaction) {
+          transaction.paymentIntentId = session.payment_intent as string;
+          transaction.status = "succeeded";
+          await transaction.save();
+
+          const purchase = await Purchase.findById(transaction.purchase);
+          if (purchase) {
+            purchase.status = "Success";
+            await purchase.save();
+          }
+        }
+        res.status(200).send("Webhook processed");
+      } catch (err) {
+        console.error("Error processing Stripe webhook:", err);
+        res.status(500).send("Internal Server Error");
       }
+      break;
     }
+
+    case "payment_intent.succeeded": {
+      const paymentIntent = event.data.object as Stripe.PaymentIntent;
+
+      try {
+        const transaction = await StripeTransaction.findOne({
+          paymentIntentId: paymentIntent.id,
+        });
+        if (transaction) {
+          transaction.status = "succeeded";
+          await transaction.save();
+
+          const purchase = await Purchase.findById(transaction.purchase);
+          if (purchase) {
+            purchase.status = "Success";
+            await purchase.save();
+          }
+        }
+        res.status(200).send("Webhook processed");
+      } catch (err) {
+        console.error("Error processing Stripe webhook:", err);
+        res.status(500).send("Internal Server Error");
+      }
+      break;
+    }
+
+    default:
+      console.log(`Unhandled event type: ${event.type}`);
+      res.status(400).send("Event not handled");
   }
 };
 
