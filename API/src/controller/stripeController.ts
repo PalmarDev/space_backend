@@ -165,7 +165,10 @@ export const getStripeTransactionsBySessionId = async (
   }
 };
 
-export const getStripeTransactionByPurchaseId = async (req: Request, res: Response): Promise<void> => {
+export const getStripeTransactionByPurchaseId = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   try {
     const { purchaseId } = req.params;
     const transaction = await StripeTransaction.findOne({ purchase: purchaseId });
@@ -178,7 +181,7 @@ export const getStripeTransactionByPurchaseId = async (req: Request, res: Respon
     console.error("Error al obtener la transacción:", error);
     res.status(500).json({ success: false, message: "Error al obtener la transacción" });
   }
-}
+};
 
 export const updateTransaction = async (req: Request, res: Response): Promise<void> => {
   try {
