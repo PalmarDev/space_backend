@@ -6,14 +6,16 @@ export interface Project extends Document {
   description: string;
   steps: [
     {
-      step: Schema.Types.ObjectId;
+      step: string;
+      information: [{ status: string; isComplete: boolean }];
+      content: [{ file: string; text: string; date: Date }];
       isActive: boolean;
     },
   ];
   questionnaire: Schema.Types.ObjectId;
   purchase: Schema.Types.ObjectId;
   team: [Schema.Types.ObjectId];
-  development: [Schema.Types.ObjectId];
+  development: Schema.Types.ObjectId;
   isActive: boolean;
   deletedAt: Date;
   softDelete: boolean;
@@ -34,10 +36,32 @@ const projectSchema = new Schema<Project>(
     steps: [
       {
         step: {
-          type: Schema.Types.ObjectId,
-          ref: "Step",
+          type: String,
           required: true,
         },
+        information: [
+          {
+            status: {
+              type: String,
+            },
+            isComplete: {
+              type: Boolean,
+            },
+          },
+        ],
+        content: [
+          {
+            file: {
+              type: String,
+            },
+            text: {
+              type: String,
+            },
+            date: {
+              type: Date,
+            },
+          },
+        ],
         isActive: {
           type: Boolean,
           required: true,
@@ -58,16 +82,12 @@ const projectSchema = new Schema<Project>(
       {
         type: Schema.Types.ObjectId,
         ref: "User",
-        required: true,
       },
     ],
-    development: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Development",
-        required: true,
-      },
-    ],
+    development: {
+      type: Schema.Types.ObjectId,
+      ref: "Development",
+    },
     isActive: {
       type: Boolean,
       required: true,
