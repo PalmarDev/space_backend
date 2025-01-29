@@ -4,6 +4,7 @@ import {
   processPurchase,
   stripeWebhookHandler,
   getStripeTransactionsBySessionId,
+  getStripeTransactionByPurchaseId,
   updateTransaction,
 } from "../controller/stripeController.js";
 
@@ -31,7 +32,10 @@ router.post(
   },
 );
 
+
 router.get("/transactions/:sessionId", getStripeTransactionsBySessionId);
+
+router.get("/transaction/:purchaseId", getStripeTransactionByPurchaseId);
 
 router.patch("/transactions/:id", updateTransaction);
 
