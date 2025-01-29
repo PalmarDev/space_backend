@@ -2,7 +2,7 @@ import express from "express";
 import bodyParser from "body-parser";
 import {
   processPurchase,
-  handleStripeWebhook,
+  stripeWebhookHandler,
   getStripeTransactionsBySessionId,
   updateTransaction,
 } from "../controller/stripeController.js";
@@ -22,7 +22,7 @@ router.post(
     }
 
     try {
-      await handleStripeWebhook(req.body as Buffer, sigHeader);
+      await stripeWebhookHandler(req, res);
       res.status(200).send({ received: true });
     } catch (error) {
       console.error("Webhook error:", error);
