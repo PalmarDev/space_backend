@@ -4,7 +4,7 @@ import { STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET } from "../config/dotenv.js";
 import Purchase from "../model/purchase.js";
 import StripeTransaction from "../model/stripeTransaction.js";
 
-const stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2024-12-18.acacia" });
+const stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2025-01-27.acacia" });
 
 interface PurchaseRequest {
   purchaseId: string;
