@@ -32,11 +32,10 @@ router.post(
   },
 );
 
-
-router.get("/transactions/:sessionId", getStripeTransactionsBySessionId);
+router.get("/transaction/:sessionId", getStripeTransactionsBySessionId);
 
 router.get("/transaction/:purchaseId", getStripeTransactionByPurchaseId);
 
-router.patch("/transactions/:id", updateTransaction);
+router.patch("/transaction/:id", updateTransaction);
 
 export default router;
