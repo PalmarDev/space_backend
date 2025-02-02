@@ -75,7 +75,7 @@ export const authenticateUser = async (req: Request, res: Response): Promise<voi
       // Si la sesión existe y está expirada, actualizarla
       const isExpired = session.expiretAt < new Date();
       if (isExpired) {
-        session.token = token;
+        //session.token = token;
         session.expiretAt = new Date(Date.now() + 1000 * 60 * 60); // 1 hora
         session.updatedAt = new Date();
       } else if (session.ubication.userAgent !== userAgent) {

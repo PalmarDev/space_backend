@@ -8,9 +8,11 @@ import {
   updateTransaction,
 } from "../controller/stripeController.js";
 
+import { verifyToken } from "../middleware/authentication.js";
+
 const router = express.Router();
 
-router.post("/process-purchase", processPurchase);
+router.post("/process-purchase", verifyToken, processPurchase);
 
 router.post(
   "/webhook",
@@ -32,10 +34,10 @@ router.post(
   },
 );
 
-router.get("/transaction/:sessionId", getStripeTransactionsBySessionId);
+router.get("/transaction/:sessionId", verifyToken, getStripeTransactionsBySessionId);
 
-router.get("/transaction/:purchaseId", getStripeTransactionByPurchaseId);
+router.get("/transaction/:purchaseId", verifyToken, getStripeTransactionByPurchaseId);
 
-router.patch("/transaction/:id", updateTransaction);
+router.patch("/transaction/:id", verifyToken, updateTransaction);
 
 export default router;

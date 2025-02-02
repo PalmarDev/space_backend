@@ -2,24 +2,32 @@ import mongoose, { Schema, Document } from "mongoose";
 
 interface Session extends Document {
   _id: Schema.Types.ObjectId;
-  token: string;
-  userId: Schema.Types.ObjectId;
-  customerId: Schema.Types.ObjectId;
+  token: {
+    node: string; // Token para NodeJS
+    next?: string; // Token para NextAuth
+  };
+  userId?: Schema.Types.ObjectId;
+  customerId?: Schema.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
   expiretAt: Date;
   ubication: {
     ipAddress: string;
     userAgent: string;
+    geolocation: string;
   };
 }
 
 const sessionSchema = new Schema<Session>(
   {
     token: {
-      type: String,
+      type: {
+        node: { type: String, required: true },
+        next: { type: String, required: false },
+      },
       required: true,
     },
+    // ...el resto de campos se mantiene igual
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",

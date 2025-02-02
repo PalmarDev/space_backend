@@ -77,8 +77,8 @@ export const authenticateCustomer = async (req: Request, res: Response) => {
     const ipAddress = req.ip;
     const userAgent = req.headers["user-agent"] || "unknown";
 
-    // Generar token JWT
-    const token = jwt.sign({ id: customer._id }, privateKey, {
+    // Generar token JWT para Node
+    const nodeToken = jwt.sign({ id: customer._id }, privateKey, {
       algorithm: "RS256",
       expiresIn: "1h",
     });
@@ -90,19 +90,20 @@ export const authenticateCustomer = async (req: Request, res: Response) => {
     });
 
     if (!session) {
-      // Crear nueva sesión
+      // Crear nueva sesión con el token para Node
       session = new Session({
-        token,
+        token: {
+          node: nodeToken,
+          // next: se asignará cuando se genere el token para NextAuth
+        },
         customerId: customer._id,
         ubication: { ipAddress, userAgent, geolocation },
       });
     } else {
-      // Actualizar sesión existente
-      session.token = token;
+      // Actualizar la sesión existente con el nuevo token para Node
+      session.token.node = nodeToken;
       session.updatedAt = new Date();
-      session.ubication = {
-        ...session.ubication,
-      };
+      // Si lo deseas, podrías actualizar otros campos de ubication o dejarlos intactos
     }
 
     await session.save();

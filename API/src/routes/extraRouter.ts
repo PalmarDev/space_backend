@@ -7,14 +7,15 @@ import {
   softDeleteProduct,
   restoreProduct,
 } from "../controller/extra.js";
+import { verifyToken } from "../middleware/authentication.js";
 
 const extraRouter = Router();
 
 extraRouter.get("/extras", getProducts);
-extraRouter.post("/extras", createProduct);
-extraRouter.get("/extras/:id", getProductById);
-extraRouter.patch("/extras/:id", updateProduct);
-extraRouter.delete("/extras/:id", softDeleteProduct);
-extraRouter.patch("/extras/:id/restore", restoreProduct);
+extraRouter.post("/extras", verifyToken, createProduct);
+extraRouter.get("/extras/:id", verifyToken, getProductById);
+extraRouter.patch("/extras/:id", verifyToken, updateProduct);
+extraRouter.delete("/extras/:id", verifyToken, softDeleteProduct);
+extraRouter.patch("/extras/:id/restore", verifyToken, restoreProduct);
 
 export default extraRouter;
