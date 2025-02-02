@@ -10,36 +10,33 @@ import "dotenv/config";
 const privateKey = fs.readFileSync(path.resolve("keys", "private.pem"), "utf8");
 const publicKey = fs.readFileSync(path.resolve("keys", "public.pem"), "utf8");
 
-import crypto from "crypto";
-
 export const createCustomer = async (req: Request, res: Response) => {
   try {
     const {
       name,
       lastname,
       email,
-      password,
+      password, // Se espera la contraseña en texto plano
       confirmPassword,
       phone,
       skype,
       address,
       birthdate,
-    } = req.body; // Geolocation eliminado
+    } = req.body;
 
     // Verificar si las contraseñas coinciden
     if (password !== confirmPassword) {
       return res.status(400).json({ message: "Passwords do not match" });
     }
 
-    // Verificar contraseña con MD5 y luego encriptar con bcrypt
-    const hashedPasswordMD5 = crypto.createHash("md5").update(password).digest("hex");
-    const hashedPasswordBcrypt = await bcrypt.hash(hashedPasswordMD5, 10);
+    // Generar hash usando bcrypt con un salt único (por ejemplo, saltRounds = 10)
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     const newCustomer = new Customer({
       name,
       lastname,
       email,
-      password: hashedPasswordBcrypt,
+      password: hashedPassword, // Se guarda el hash
       phone,
       skype,
       address,
@@ -59,16 +56,15 @@ export const createCustomer = async (req: Request, res: Response) => {
 
 export const authenticateCustomer = async (req: Request, res: Response) => {
   try {
-    const { email, password, geolocation } = req.body;
-    const customer = await Customer.findOne({ email });
+    const { email, password, geolocation } = req.body; // password en texto plano
+    const customer = await Customer.findOne({ email: email.toLowerCase() });
 
     if (!customer) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    // Verificar contraseña
-    const hashedPasswordMD5 = crypto.createHash("md5").update(password).digest("hex");
-    const isMatch = await bcrypt.compare(hashedPasswordMD5, customer.password);
+    // Comparar la contraseña en texto plano con el hash almacenado
+    const isMatch = await bcrypt.compare(password, customer.password);
 
     if (!isMatch) {
       return res.status(401).json({ message: "Invalid email or password" });
@@ -90,20 +86,16 @@ export const authenticateCustomer = async (req: Request, res: Response) => {
     });
 
     if (!session) {
-      // Crear nueva sesión con el token para Node
       session = new Session({
         token: {
           node: nodeToken,
-          // next: se asignará cuando se genere el token para NextAuth
         },
         customerId: customer._id,
         ubication: { ipAddress, userAgent, geolocation },
       });
     } else {
-      // Actualizar la sesión existente con el nuevo token para Node
       session.token.node = nodeToken;
       session.updatedAt = new Date();
-      // Si lo deseas, podrías actualizar otros campos de ubication o dejarlos intactos
     }
 
     await session.save();
