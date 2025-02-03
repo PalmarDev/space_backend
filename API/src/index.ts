@@ -10,6 +10,7 @@ import purchaseRouter from "./routes/purchaseRouter.js";
 import stripeRouter from "./routes/stripeRouter.js";
 import questionRouter from "./routes/questionRouter.js";
 import questionnaireRouter from "./routes/quetionnarieRouter.js";
+import projectRouter from "./routes/projectRouter.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -37,6 +38,7 @@ app.use("/space", purchaseRouter);
 app.use("/space", stripeRouter);
 app.use("/space", questionRouter);
 app.use("/space", questionnaireRouter);
+app.use("/space", projectRouter);
 
 // Start Server
 app.listen(PORT, () => {
