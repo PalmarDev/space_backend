@@ -3,37 +3,23 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface Question extends Document {
   _id: Schema.Types.ObjectId;
   text: string;
-  options: [
-    {
-      option: {
-        name: string;
-        image: string;
-        description: string;
-      };
-    },
-  ];
-  selection: string;
-  note: string;
-  things: [
-    {
-      text1: string;
-    },
-  ];
-  people: number;
-  images: [
-    {
-      image: string;
-    },
-  ];
-  files: [
-    {
-      file: string;
-    },
-  ];
+  img?: string;
+  buttonText?: string;
+  options?: {
+    id: string;
+    name: string;
+    img?: string;
+    detail?: string;
+  }[];
+  note?: boolean;
+  things?: { text: string }[];
+  people?: number;
+  images?: string[]; // <-- Asegurar que existe esta propiedad
+  files?: string[]; // <-- Asegurar que existe esta propiedad
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
-  deletedAt: Date;
+  deletedAt?: Date;
   softDelete: boolean;
 }
 
@@ -41,75 +27,60 @@ const questionSchema = new Schema<Question>(
   {
     text: {
       type: String,
-      validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+      required: true,
+      match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+    },
+    img: {
+      type: String,
+      default: "",
+    },
+    buttonText: {
+      type: String,
+      default: "",
     },
     options: [
       {
-        option: {
-          name: {
-            type: String,
-            validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
-          },
-          image: {
-            type: String,
-          },
-          description: {
-            type: String,
-            validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
-          },
-        },
+        id: { type: String, required: false },
+        name: { type: String, required: false },
+        img: { type: String, default: "" },
+        detail: { type: String, default: "" },
       },
     ],
-    selection: {
-      type: String,
-      validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
-    },
     note: {
-      type: String,
-      validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+      type: Boolean,
+      default: false,
     },
     things: [
       {
-        text1: {
+        text: {
           type: String,
-          validate: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+          match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
         },
       },
     ],
     people: {
       type: Number,
+      default: null,
     },
-    images: [
-      {
-        image: {
-          type: String,
-        },
-      },
-    ],
-    files: [
-      {
-        file: {
-          type: String,
-        },
-      },
-    ],
+    images: {
+      type: [String], // <-- Agregar esta propiedad en el esquema
+      default: [],
+    },
+    files: {
+      type: [String], // <-- Agregar esta propiedad en el esquema
+      default: [],
+    },
     isActive: {
       type: Boolean,
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now,
-    },
-    updatedAt: {
-      type: Date,
-      default: Date.now,
-    },
-    deletedAt: {
-      type: Date,
+      required: true,
     },
     softDelete: {
       type: Boolean,
       default: false,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
     },
   },
   {

@@ -3,17 +3,14 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface Questionnaire extends Document {
   _id: Schema.Types.ObjectId;
   type: string;
-  background: string;
-  questions: [
-    {
-      question: Schema.Types.ObjectId;
-    },
-  ];
+  category: string;
+  background?: string;
+  questions: Schema.Types.ObjectId[];
   isComplete: boolean;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
-  deletedAt: Date;
+  deletedAt?: Date;
   softDelete: boolean;
 }
 
@@ -21,19 +18,22 @@ const questionnaireSchema = new Schema<Questionnaire>(
   {
     type: {
       type: String,
+      required: true,
       match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+    },
+    category: {
+      type: String,
+      required: true,
     },
     background: {
       type: String,
-      match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+      default: "",
     },
     questions: [
       {
-        question: {
-          type: Schema.Types.ObjectId,
-          ref: "Question",
-          required: true,
-        },
+        type: Schema.Types.ObjectId,
+        ref: "Question",
+        required: false,
       },
     ],
     isComplete: {
