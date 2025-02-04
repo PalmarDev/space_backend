@@ -6,6 +6,7 @@ import {
   getCustomer,
   getCustomers,
   updateCustomer,
+  logoutCustomer,
 } from "../controller/customerController.js";
 import { verifyToken } from "../middleware/authentication.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
@@ -14,6 +15,7 @@ const customerRouter = Router();
 
 // Rutas públicas
 customerRouter.post("/customers/login", asyncHandler(authenticateCustomer));
+customerRouter.post("/customers/logout/:id", asyncHandler(logoutCustomer));
 customerRouter.post("/customers", asyncHandler(createCustomer));
 
 // Rutas protegidas con middleware

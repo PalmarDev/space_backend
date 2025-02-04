@@ -109,6 +109,29 @@ export const authenticateCustomer = async (req: Request, res: Response) => {
   }
 };
 
+export const logoutCustomer = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    if (!id) {
+      return res.status(400).json({ message: "Session ID is required" });
+    }
+
+    // Buscar la sesión y eliminarla
+    const session = await Session.findById(id);
+    if (!session) {
+      return res.status(404).json({ message: "Session not found" });
+    }
+
+    await Session.findByIdAndDelete(id);
+
+    res.status(200).json({ message: "Logout successful" });
+  } catch (error) {
+    console.error("Error during logout:", error);
+    res.status(500).json({ message: "Error logging out customer", error });
+  }
+};
+
 export const getCustomer = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
