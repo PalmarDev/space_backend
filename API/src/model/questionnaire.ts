@@ -2,7 +2,6 @@ import mongoose, { Schema, Document } from "mongoose";
 
 export interface Questionnaire extends Document {
   _id: Schema.Types.ObjectId;
-  type: string;
   category: string;
   background?: string;
   questions: Schema.Types.ObjectId[];
@@ -16,11 +15,6 @@ export interface Questionnaire extends Document {
 
 const questionnaireSchema = new Schema<Questionnaire>(
   {
-    type: {
-      type: String,
-      required: true,
-      match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
-    },
     category: {
       type: String,
       required: true,

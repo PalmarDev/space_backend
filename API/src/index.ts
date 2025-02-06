@@ -11,18 +11,23 @@ import stripeRouter from "./routes/stripeRouter.js";
 import questionRouter from "./routes/questionRouter.js";
 import questionnaireRouter from "./routes/quetionnarieRouter.js";
 import projectRouter from "./routes/projectRouter.js";
+import { access } from "fs";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-// CORS Configuration
+const allowedOrigins = [
+  "http://localhost:3000", // Para desarrollo local
+  "https://0256-89-187-164-251.ngrok-free.app",
+];
 
-app.use(
-  cors({
-    origin: "http://localhost:3000",
-    credentials: true,
-  }),
-);
+const corsOptions = {
+  origin: "http://localhost:3000",
+  credentials: true, // Permite el envío de cookies
+  methods: ["GET", "POST", "PATCH", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+app.use(cors(corsOptions));
 
 app.use(express.json());
 

@@ -157,6 +157,7 @@ export const getStripeTransactionsBySessionId = async (
 ): Promise<void> => {
   try {
     const { sessionId } = req.params;
+    console.log(sessionId);
     const transactions = await StripeTransaction.find({ sessionId });
     res.status(200).json({ success: true, data: transactions });
   } catch (error) {
