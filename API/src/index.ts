@@ -21,6 +21,9 @@ const allowedOrigins = [
   "https://0256-89-187-164-251.ngrok-free.app",
 ];
 
+// https://space-creation.vercel.app
+// https://715vq04v-3000.use2.devtunnels.ms
+
 const corsOptions = {
   origin: "http://localhost:3000",
   credentials: true, // Permite el envío de cookies
