@@ -9,12 +9,11 @@ export const createQuestionnaire = async (req: Request, res: Response): Promise<
   session.startTransaction();
 
   try {
-    const { type, category, background, questions, isComplete, isActive } = req.body;
+    const { type, category, questions, isComplete, isActive } = req.body;
 
     const newQuestionnaire = new Questionnaire({
       type,
       category,
-      background: background || "",
       questions: questions || [], // IDs de preguntas
       isComplete,
       isActive,
