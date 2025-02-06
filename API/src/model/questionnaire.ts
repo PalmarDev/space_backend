@@ -33,10 +33,12 @@ const questionnaireSchema = new Schema<Questionnaire>(
     isComplete: {
       type: Boolean,
       required: true,
+      default: false,
     },
     isActive: {
       type: Boolean,
       required: true,
+      default: true,
     },
     softDelete: {
       type: Boolean,
