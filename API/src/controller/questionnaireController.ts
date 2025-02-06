@@ -13,7 +13,7 @@ export const createQuestionnaire = async (req: Request, res: Response): Promise<
 
     const newQuestionnaire = new Questionnaire({
       type,
-      category,
+      category: category || [],
       questions: questions || [], // IDs de preguntas
       isComplete,
       isActive,
