@@ -48,7 +48,7 @@ const customerSchema = new Schema<User>(
       minlength: 8,
       maxlength: 256,
     },
-    phone: [
+    phone: 
       {
         areaCode: {
           type: String,
@@ -61,7 +61,6 @@ const customerSchema = new Schema<User>(
           validate: /^[0-9]+$/,
         },
       },
-    ],
     skype: {
       type: String,
       required: true,
