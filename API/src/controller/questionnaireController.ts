@@ -1,7 +1,6 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Questionnaire from "../model/questionnaire.js";
-import Question from "../model/question.js"; // Para manejar referencias a preguntas
 
 // Crear un nuevo cuestionario
 export const createQuestionnaire = async (req: Request, res: Response): Promise<void> => {
@@ -9,10 +8,9 @@ export const createQuestionnaire = async (req: Request, res: Response): Promise<
   session.startTransaction();
 
   try {
-    const { type, category, questions, isComplete, isActive } = req.body;
+    const { category, questions, isComplete, isActive } = req.body;
 
     const newQuestionnaire = new Questionnaire({
-      type,
       category: category || [],
       questions: questions || [], // IDs de preguntas
       isComplete,
@@ -25,7 +23,10 @@ export const createQuestionnaire = async (req: Request, res: Response): Promise<
     await session.commitTransaction();
     session.endSession();
 
-    res.status(201).json(savedQuestionnaire);
+    res.status(201).json({
+      message: "Questionnaire created successfully",
+      savedQuestionnaire,
+    });
   } catch (error) {
     session.abortTransaction();
     session.endSession();
@@ -40,7 +41,9 @@ export const getQuestionnaires = async (req: Request, res: Response): Promise<vo
       .populate("questions") // Poblamos las referencias a preguntas
       .exec();
 
-    res.status(200).json(questionnaires);
+    res
+      .status(200)
+      .json({ message: "Questionnaires retrieved successfully", questionnaires });
   } catch (error) {
     res.status(500).json({ message: "Error al obtener los cuestionarios", error });
   }
@@ -61,7 +64,10 @@ export const getQuestionnaireById = async (
       return;
     }
 
-    res.status(200).json(questionnaire);
+    res.status(200).json({
+      message: "Questionnaire retrieved successfully",
+      questionnaire,
+    });
   } catch (error) {
     res.status(500).json({ message: "Error al obtener el cuestionario", error });
   }
@@ -70,12 +76,11 @@ export const getQuestionnaireById = async (
 // Actualizar un cuestionario
 export const updateQuestionnaire = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { type, category, background, questions, isComplete, isActive } = req.body;
+    const { category, background, questions, isComplete, isActive } = req.body;
 
     const updatedQuestionnaire = await Questionnaire.findByIdAndUpdate(
       req.params.id,
       {
-        type,
         category,
         background: background || "",
         questions: questions || [], // IDs de preguntas actualizadas
@@ -90,7 +95,10 @@ export const updateQuestionnaire = async (req: Request, res: Response): Promise<
       return;
     }
 
-    res.status(200).json(updatedQuestionnaire);
+    res.status(200).json({
+      message: "Questionnaire updated successfully",
+      updatedQuestionnaire,
+    });
   } catch (error) {
     res.status(500).json({ message: "Error al actualizar el cuestionario", error });
   }
@@ -110,9 +118,7 @@ export const deleteQuestionnaire = async (req: Request, res: Response): Promise<
       return;
     }
 
-    res
-      .status(200)
-      .json({ message: "Cuestionario eliminado correctamente (soft delete)" });
+    res.status(200).json({ message: "Questionnaire deleted successfully (soft delete)" });
   } catch (error) {
     res.status(500).json({ message: "Error al eliminar el cuestionario", error });
   }

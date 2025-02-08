@@ -4,9 +4,10 @@ import Question from "../model/question.js";
 import path from "path";
 import { promises as fs } from "fs";
 
-const fileExists = async (path: string): Promise<boolean> => {
+// Función para verificar si un archivo existe
+const fileExists = async (filePath: string): Promise<boolean> => {
   try {
-    await fs.access(path);
+    await fs.access(filePath);
     return true;
   } catch {
     return false;
@@ -14,52 +15,45 @@ const fileExists = async (path: string): Promise<boolean> => {
 };
 
 // Crear una nueva pregunta
-// Crear una nueva pregunta
 export const createQuestion = async (req: Request, res: Response): Promise<void> => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   // Declarar files fuera del bloque try
   let files: Express.Multer.File[] = [];
+  let uploadedFiles: string[] = [];
 
   try {
-    const { text, options, buttonText, note, people } = req.body;
+    const { quest, category, text, note, select, people } = req.body;
 
-    // Asignar el valor a files
-    files = req.files as Express.Multer.File[];
-
-    if (!text || !options) {
-      res
-        .status(400)
-        .json({ message: "Los campos 'text' y 'options' son obligatorios." });
-      return;
-    }
-
-    let images: string[] = [];
-    let documents: string[] = [];
-
-    if (files) {
-      for (const file of files) {
-        const ext = path.extname(file.originalname).toLowerCase();
-        if ([".png", ".jpg", ".jpeg", ".webp"].includes(ext)) {
-          images.push(file.filename);
-        } else {
-          documents.push(file.filename);
-        }
+    // Verificar si se subieron archivos
+    if (req.files) {
+      for (const file of req.files as Express.Multer.File[]) {
+        files.push(file);
       }
     }
 
+    // Guardar archivos subidos
+    if (files.length > 0) {
+      for (const file of files) {
+        uploadedFiles.push(file.path); // Puedes usar `file.path` o `file.filename` dependiendo de tu configuración de Multer
+      }
+    }
+
+    // Crear la nueva pregunta
     const newQuestion = new Question({
+      quest,
+      category,
       text,
-      options: JSON.parse(options || "[]"),
-      buttonText,
       note,
+      select,
       people,
-      images,
-      files: documents,
-      isActive: true,
+      files: uploadedFiles,
+      softDelete: false,
+      deletedAt: null,
     });
 
+    // Guardar la pregunta en la base de datos
     const savedQuestion = await newQuestion.save({ session });
 
     await session.commitTransaction();
@@ -70,7 +64,7 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
     session.abortTransaction();
     session.endSession();
 
-    // Usar la variable files declarada en un alcance más amplio
+    // Eliminar archivos en caso de error
     if (files.length > 0) {
       for (const file of files) {
         const filePath = file.path;
@@ -126,16 +120,6 @@ export const deleteQuestion = async (req: Request, res: Response): Promise<void>
     if (!deletedQuestion) {
       res.status(404).json({ message: "Pregunta no encontrada" });
       return;
-    }
-
-    // Eliminar imágenes asociadas
-    if (deletedQuestion.images && deletedQuestion.images.length > 0) {
-      for (const img of deletedQuestion.images) {
-        const imgPath = path.join(__dirname, "../public/uploads/questions/", img);
-        if (await fileExists(imgPath)) {
-          await fs.unlink(imgPath); // Elimina el archivo
-        }
-      }
     }
 
     // Eliminar archivos asociados
