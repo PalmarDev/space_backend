@@ -1,49 +1,11 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Project from "../model/project.js";
-import Development from "../model/development.js";
-
-// Crear un nuevo proyecto
-export const createProject = async (req: Request, res: Response): Promise<void> => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-
-  try {
-    const {
-      name,
-      description,
-      steps,
-      questionnaire,
-      purchase,
-      team,
-      development,
-      isActive,
-    } = req.body;
-
-    const newProject = new Project({
-      name,
-      description,
-      steps,
-      questionnaire,
-      purchase,
-      team,
-      development,
-      isActive,
-      softDelete: false,
-    });
-
-    const savedProject = await newProject.save({ session });
-
-    await session.commitTransaction();
-    session.endSession();
-
-    res.status(201).json(savedProject);
-  } catch (error) {
-    session.abortTransaction();
-    session.endSession();
-    res.status(500).json({ message: "Error al crear el proyecto", error });
-  }
-};
+import Questionnaire from "../model/questionnaire.js";
+import Purchase from "../model/purchase.js";
+import Product from "../model/product.js";
+import Extra from "../model/extra.js";
+import { nanoid } from "nanoid";
 
 // Obtener todos los proyectos
 export const getProjects = async (req: Request, res: Response): Promise<void> => {
@@ -143,5 +105,108 @@ export const deleteProject = async (req: Request, res: Response): Promise<void> 
     res.status(200).json({ message: "Proyecto eliminado correctamente (soft delete)" });
   } catch (error) {
     res.status(500).json({ message: "Error al eliminar el proyecto", error });
+  }
+};
+
+export const createProjectFromPurchase = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const { purchaseId } = req.body;
+
+    if (!purchaseId) {
+      res.status(400).json({ message: "Missing required fields." });
+      return;
+    }
+
+    // Verificar si la compra existe
+    const purchase = await Purchase.findById(purchaseId);
+
+    // Verificar si el producto existe
+    const product = await Product.findById(purchase?.product);
+
+    if (!purchase) {
+      res.status(404).json({ message: "Purchase not found." });
+      return;
+    }
+
+    if (!product) {
+      res.status(404).json({ message: "Product not found." });
+      return;
+    }
+
+    // Determinar el nombre clave del proyecto
+    const area = String(purchase.selectedAreas[0]?.nameArea).toLowerCase();
+    const areaPrefix = area === "frontyard" ? "fy" : area === "backyard" ? "by" : "";
+
+    if (!areaPrefix) {
+      res.status(400).json({ message: "Invalid area selected." });
+      return;
+    }
+
+    // Generar un código numérico único para el proyecto
+    const projectCode = nanoid(6); // Código alfanumérico único de 6 caracteres
+    const projectName = `${areaPrefix}-${projectCode}`;
+
+    // Obtener los nombres de los extras usando los IDs de la compra
+    const extraIds = purchase.extras.map((extra) => extra.extra); // Extraemos los IDs de los extras
+    const extras = await Extra.find({ _id: { $in: extraIds } }); // Buscamos los extras por su ID
+
+    const extrasList =
+      extras.map((extra) => extra.name).join(", ") || "No extras selected"; // Obtenemos los nombres de los extras
+
+    // Descripción del proyecto, incluyendo los datos del producto y extras
+    const projectDescription = `Product: ${product.name}, Extras: ${extrasList}`;
+
+    // Definir las categorías
+    const categories = ["General", "Extras"];
+    purchase.selectedAreas.forEach((area) => {
+      if (area.isActive) {
+        const areaName = String(area.nameArea).toLowerCase(); // Convertimos a string antes de comparar
+        if (areaName === "frontyard") categories.push("Frontyard");
+        if (areaName === "backyard") categories.push("Backyard");
+      }
+    });
+
+    // Crear el cuestionario
+    const questionnaire = new Questionnaire({
+      category: categories,
+      questions: [], // Se irán añadiendo preguntas luego
+      isComplete: false,
+    });
+
+    await questionnaire.save();
+
+    // Definir los pasos del proyecto
+    const steps = [
+      { step: "Questionnaire", information: [], content: [], isActive: true },
+      { step: "Coordination Call", information: [], content: [], isActive: true },
+      { step: "First Draft", information: [], content: [], isActive: true },
+      { step: "Revision Call", information: [], content: [], isActive: true },
+      { step: "Design Revision", information: [], content: [], isActive: true },
+      { step: "Final Design", information: [], content: [], isActive: true },
+    ];
+
+    // Crear el proyecto
+    const project = new Project({
+      name: projectName,
+      description: projectDescription,
+      steps,
+      questionnaire: questionnaire._id,
+      purchase: purchase._id,
+      isActive: true,
+    });
+
+    await project.save();
+
+    res.status(201).json({
+      message: "Project created successfully.",
+      project,
+    });
+    return;
+  } catch (error) {
+    console.error("Error creating project:", error);
+    res.status(500).json({ message: "Internal server error." });
   }
 };

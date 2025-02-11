@@ -8,13 +8,12 @@ export const createQuestionnaire = async (req: Request, res: Response): Promise<
   session.startTransaction();
 
   try {
-    const { category, questions, isComplete, isActive } = req.body;
+    const { category, questions, isComplete } = req.body;
 
     const newQuestionnaire = new Questionnaire({
       category: category || [],
       questions: questions || [], // IDs de preguntas
       isComplete,
-      isActive,
       softDelete: false,
     });
 
@@ -76,16 +75,14 @@ export const getQuestionnaireById = async (
 // Actualizar un cuestionario
 export const updateQuestionnaire = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { category, background, questions, isComplete, isActive } = req.body;
+    const { category, questions, isComplete } = req.body;
 
     const updatedQuestionnaire = await Questionnaire.findByIdAndUpdate(
       req.params.id,
       {
         category,
-        background: background || "",
         questions: questions || [], // IDs de preguntas actualizadas
         isComplete,
-        isActive,
       },
       { new: true },
     ).populate("questions");

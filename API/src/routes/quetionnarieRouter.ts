@@ -7,12 +7,14 @@ import {
   deleteQuestionnaire,
 } from "../controller/questionnaireController.js";
 
+import { verifyToken } from "../middleware/authentication.js";
+
 const questionnaireRouter = Router();
 
-questionnaireRouter.post("/", createQuestionnaire);
-questionnaireRouter.get("/", getQuestionnaires);
-questionnaireRouter.get("/:id", getQuestionnaireById);
-questionnaireRouter.patch("/:id", updateQuestionnaire);
-questionnaireRouter.delete("/:id", deleteQuestionnaire);
+questionnaireRouter.post("/questionnaires", verifyToken, createQuestionnaire);
+questionnaireRouter.get("/questionnaires", verifyToken, getQuestionnaires);
+questionnaireRouter.get("/questionnaires/:id", verifyToken, getQuestionnaireById);
+questionnaireRouter.patch("/questionnaires/:id", verifyToken, updateQuestionnaire);
+questionnaireRouter.delete("/questionnaires/:id", verifyToken, deleteQuestionnaire);
 
 export default questionnaireRouter;
