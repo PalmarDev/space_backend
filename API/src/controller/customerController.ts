@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 import path from "path";
 import fs from "fs";
 import "dotenv/config";
+import cookie from "cookie";
 
 const privateKey = fs.readFileSync(path.resolve("keys", "private.pem"), "utf8");
 const publicKey = fs.readFileSync(path.resolve("keys", "public.pem"), "utf8");
@@ -113,24 +114,17 @@ export const logoutCustomer = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
-    if (!id) {
-      return res.status(400).json({ message: "Session ID is required" });
-    }
+    if (!id) return res.status(400).json({ message: "Session ID is required" });
 
-    // Buscar la sesión y eliminarla
     const session = await Session.findById(id);
-    if (!session) {
-      return res.status(404).json({ message: "Session not found" });
-    }
+    if (!session) return res.status(404).json({ message: "Session not found" });
 
     await Session.findByIdAndDelete(id);
 
-    // Eliminar cookies en el frontend
-    res.setHeader("Set-Cookie", [
-      "next-auth.session-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax",
-      "next-auth.callback-url=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax",
-      "next-auth.csrf-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax",
-    ]);
+    // Limpiar las cookies usando res.clearCookie
+    res.clearCookie("next-auth.session-token", { path: "/" });
+    res.clearCookie("next-auth.callback-url", { path: "/" });
+    res.clearCookie("next-auth.csrf-token", { path: "/" });
 
     res.status(200).json({ message: "Logout successful" });
   } catch (error) {

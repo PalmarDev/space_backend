@@ -4,9 +4,9 @@ export interface Question extends Document {
   _id: Schema.Types.ObjectId;
   quest: string; // Pregunta
   category: string; // Categoría (Frontyard, Backyard, etc.)
-  text: string; // Texto adicional
-  note: boolean; // Nota adicional
-  select: boolean; // Si es una pregunta con selección
+  notes: [{ note: string }]; // Nota adicional
+  selected: [{ selected: string }]; // Si es una pregunta con selección
+  select: boolean;
   people: number; // Número de personas asociadas
   files: string[]; // Archivos subidos por el cliente
   softDelete: boolean; // Para manejo de eliminación suave
@@ -28,17 +28,25 @@ const questionSchema = new Schema<Question>(
       enum: ["Frontyard", "Backyard", "General", "Extras"],
       match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
     },
-    text: {
-      type: String,
-      required: true,
-      match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
-    },
-    note: {
-      type: Boolean,
-      default: false,
-    },
+    notes: [
+      {
+        note: {
+          type: String,
+          match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+        },
+      },
+    ],
+    selected: [
+      {
+        selected: {
+          type: String,
+          match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+        },
+      },
+    ],
     select: {
       type: Boolean,
+      default: false,
     },
     people: {
       type: Number,

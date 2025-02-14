@@ -1,10 +1,10 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Question from "../model/question.js";
+import Questionnaire from "../model/questionnaire.js";
 import path from "path";
 import { promises as fs } from "fs";
 
-// Función para verificar si un archivo existe
 const fileExists = async (filePath: string): Promise<boolean> => {
   try {
     await fs.access(filePath);
@@ -14,33 +14,28 @@ const fileExists = async (filePath: string): Promise<boolean> => {
   }
 };
 
-// Crear una nueva pregunta
 export const createQuestion = async (req: Request, res: Response): Promise<void> => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
-  // Declarar files fuera del bloque try
   let files: Express.Multer.File[] = [];
   let uploadedFiles: string[] = [];
 
   try {
-    const { quest, category, text, note, select, people } = req.body;
+    const { quest, category, text, note, select, people, questionnaireId } = req.body;
 
-    // Verificar si se subieron archivos
-    if (req.files) {
+    if (req.files && Array.isArray(req.files)) {
       for (const file of req.files as Express.Multer.File[]) {
         files.push(file);
       }
     }
 
-    // Guardar archivos subidos
     if (files.length > 0) {
       for (const file of files) {
-        uploadedFiles.push(file.path); // Puedes usar `file.path` o `file.filename` dependiendo de tu configuración de Multer
+        uploadedFiles.push(file.path);
       }
     }
 
-    // Crear la nueva pregunta
     const newQuestion = new Question({
       quest,
       category,
@@ -53,23 +48,26 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       deletedAt: null,
     });
 
-    // Guardar la pregunta en la base de datos
     const savedQuestion = await newQuestion.save({ session });
+
+    const questionnaire = await Questionnaire.findById(questionnaireId).session(session);
+    if (!questionnaire) throw new Error("Cuestionario no encontrado");
+
+    questionnaire.questions.push({ quest: savedQuestion._id, isComplete: false });
+    await questionnaire.save({ session });
 
     await session.commitTransaction();
     session.endSession();
 
     res.status(201).json(savedQuestion);
   } catch (error) {
-    session.abortTransaction();
+    await session.abortTransaction();
     session.endSession();
 
-    // Eliminar archivos en caso de error
     if (files.length > 0) {
       for (const file of files) {
-        const filePath = file.path;
-        if (await fileExists(filePath)) {
-          await fs.unlink(filePath);
+        if (await fileExists(file.path)) {
+          await fs.unlink(file.path);
         }
       }
     }
