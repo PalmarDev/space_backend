@@ -52,6 +52,11 @@ export const getProjectByPurchaseId = async (
   try {
     const { purchaseId } = req.params;
 
+    if (!purchaseId) {
+      res.status(400).json({ message: "El ID de la compra es requerido" });
+      return;
+    }
+
     const project = await Project.findOne({ purchase: purchaseId })
       .populate("questionnaire")
       .populate("purchase")
