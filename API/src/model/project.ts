@@ -33,6 +33,7 @@ const projectSchema = new Schema<Project>(
     name: {
       type: String,
       required: true,
+      unique: true,
     },
     description: {
       name: {

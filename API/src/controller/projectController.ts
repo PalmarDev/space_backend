@@ -167,12 +167,24 @@ export const createProjectFromPurchase = async (
       return;
     }
 
-    // Determinar el nombre clave del proyecto
-    const area = String(purchase.selectedAreas[0]?.nameArea).toLowerCase();
-    const areaPrefix = area === "frontyard" ? "fy" : area === "backyard" ? "by" : "";
+    // Determinar el prefijo del proyecto según las áreas seleccionadas
+    const selectedAreas = purchase.selectedAreas
+      .filter((area) => area.isActive)
+      .map((area) => String(area.nameArea).toLowerCase());
 
-    if (!areaPrefix) {
-      res.status(400).json({ message: "Invalid area selected." });
+    let areaPrefix = "";
+
+    const hasFrontyard = selectedAreas.includes("frontyard");
+    const hasBackyard = selectedAreas.includes("backyard");
+
+    if (hasFrontyard && hasBackyard) {
+      areaPrefix = "fb"; // Ambas áreas
+    } else if (hasFrontyard) {
+      areaPrefix = "fy"; // Solo frontyard
+    } else if (hasBackyard) {
+      areaPrefix = "by"; // Solo backyard
+    } else {
+      res.status(400).json({ message: "No valid active areas selected." });
       return;
     }
 
