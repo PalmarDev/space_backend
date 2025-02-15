@@ -36,7 +36,11 @@ router.post(
 
 router.get("/transaction/:sessionId", verifyToken, getStripeTransactionsBySessionId);
 
-router.get("/transaction/:purchaseId", verifyToken, getStripeTransactionByPurchaseId);
+router.get(
+  "/transaction/purchase/:purchaseId",
+  verifyToken,
+  getStripeTransactionByPurchaseId,
+);
 
 router.patch("/transaction/:id", verifyToken, updateTransaction);
 

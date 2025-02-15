@@ -171,7 +171,6 @@ export const getStripeTransactionByPurchaseId = async (
 ): Promise<void> => {
   try {
     const { purchaseId } = req.params;
-    console.log("purchaseId", purchaseId);
     const transaction = await StripeTransaction.findOne({ purchase: purchaseId });
     if (!transaction) {
       res.status(404).json({ success: false, message: "Transacción no encontrada" });

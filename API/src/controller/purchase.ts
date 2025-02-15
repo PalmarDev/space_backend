@@ -12,8 +12,8 @@ export const createPurchase = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    console.log("body", req.body);
-    const { customer, product, selectedAreas, price, extras, status, isActive } = req.body;
+    const { customer, product, selectedAreas, price, extras, status, isActive } =
+      req.body;
 
     // Verificar que el producto exista
     const foundProduct = await Product.findById(product).lean();
@@ -81,7 +81,6 @@ export const createPurchase = async (
   }
 };
 
-
 // Obtener todas las compras
 export const getPurchases = async (
   req: Request,
@@ -137,9 +136,9 @@ export const getPurchasesByCustomerId = async (
     const { id } = req.params;
 
     const purchases = await Purchase.find({ customer: id })
-    .populate("customer")
-    .populate("product")
-    .populate("extras.extra");
+      .populate("customer")
+      .populate("product")
+      .populate("extras.extra");
 
     if (!purchases) {
       res.status(404).json({ success: false, message: "Compra no encontrada" });
@@ -150,7 +149,7 @@ export const getPurchasesByCustomerId = async (
   } catch (error) {
     next(error);
   }
-}
+};
 
 export const getPurchaseByCustomerIdAndPurchaseId = async (
   req: Request,
@@ -174,8 +173,7 @@ export const getPurchaseByCustomerIdAndPurchaseId = async (
   } catch (error) {
     next(error);
   }
-}
-
+};
 
 // Actualizar una compra por ID
 export const updatePurchase = async (

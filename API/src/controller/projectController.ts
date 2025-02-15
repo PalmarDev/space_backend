@@ -208,18 +208,27 @@ export const createProjectFromPurchase = async (
     };
 
     // Definir las categorías
-    const categories = ["General", "Extras"];
+    const categories = [
+      { type: "General", isComplete: false },
+      { type: "Extras", isComplete: false },
+    ];
+
+    // Añadir categorías según las áreas activas en la compra
     purchase.selectedAreas.forEach((area) => {
       if (area.isActive) {
-        const areaName = String(area.nameArea).toLowerCase(); // Convertimos a string antes de comparar
-        if (areaName === "frontyard") categories.push("Frontyard");
-        if (areaName === "backyard") categories.push("Backyard");
+        const areaName = String(area.nameArea).toLowerCase();
+        if (areaName === "frontyard") {
+          categories.push({ type: "Frontyard", isComplete: false });
+        }
+        if (areaName === "backyard") {
+          categories.push({ type: "Backyard", isComplete: false });
+        }
       }
     });
 
-    // Crear el cuestionario
+    // Crear el cuestionario con la estructura correcta
     const questionnaire = new Questionnaire({
-      category: categories,
+      category: categories, // Ahora es un array de objetos
       questions: [], // Se irán añadiendo preguntas luego
       isComplete: false,
     });

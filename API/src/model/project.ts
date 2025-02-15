@@ -12,7 +12,7 @@ export interface Project extends Document {
   steps: [
     {
       step: string;
-      information: [{ status: string; isComplete: boolean }];
+      information: [{ status: string; isComplete: boolean; updateAt: Date }];
       content: [{ file: string; text: string; date: Date }];
       isActive: boolean;
     },
@@ -66,6 +66,10 @@ const projectSchema = new Schema<Project>(
             },
             isComplete: {
               type: Boolean,
+            },
+            updateAt: {
+              type: Date,
+              default: Date.now,
             },
           },
         ],
