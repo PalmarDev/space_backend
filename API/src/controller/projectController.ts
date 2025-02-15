@@ -188,7 +188,12 @@ export const createProjectFromPurchase = async (
       extras.map((extra) => extra.name).join(", ") || "No extras selected"; // Obtenemos los nombres de los extras
 
     // Descripción del proyecto, incluyendo los datos del producto y extras
-    const projectDescription = `Product: ${product.name}, Extras: ${extrasList}`;
+    const projectDescriptionObj = {
+      name: product.name,
+      type: product.type,
+      extras: extrasList,
+      areas: purchase.selectedAreas.map((area) => area.nameArea),
+    };
 
     // Definir las categorías
     const categories = ["General", "Extras"];
@@ -211,18 +216,24 @@ export const createProjectFromPurchase = async (
 
     // Definir los pasos del proyecto
     const steps = [
-      { step: "Questionnaire", information: [], content: [], isActive: true },
-      { step: "Coordination Call", information: [], content: [], isActive: true },
-      { step: "First Draft", information: [], content: [], isActive: true },
-      { step: "Revision Call", information: [], content: [], isActive: true },
-      { step: "Design Revision", information: [], content: [], isActive: true },
-      { step: "Final Design", information: [], content: [], isActive: true },
+      {
+        step: "Project Created Successfully",
+        information: [],
+        content: [],
+        isActive: true,
+      },
+      { step: "Questionnaire", information: [], content: [], isActive: false },
+      { step: "Coordination Call", information: [], content: [], isActive: false },
+      { step: "First Draft", information: [], content: [], isActive: false },
+      { step: "Revision Call", information: [], content: [], isActive: false },
+      { step: "Design Revision", information: [], content: [], isActive: false },
+      { step: "Final Design", information: [], content: [], isActive: false },
     ];
 
     // Crear el proyecto
     const project = new Project({
       name: projectName,
-      description: projectDescription,
+      description: projectDescriptionObj,
       steps,
       questionnaire: questionnaire._id,
       purchase: purchase._id,

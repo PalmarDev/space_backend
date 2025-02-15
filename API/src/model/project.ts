@@ -3,7 +3,12 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface Project extends Document {
   _id: Schema.Types.ObjectId;
   name: string;
-  description: string;
+  description: {
+    name: string;
+    type: string;
+    extras: string[];
+    areas: string[];
+  };
   steps: [
     {
       step: string;
@@ -30,8 +35,22 @@ const projectSchema = new Schema<Project>(
       required: true,
     },
     description: {
-      type: String,
-      required: true,
+      name: {
+        type: String,
+        required: true,
+      },
+      type: {
+        type: String,
+        required: true,
+      },
+      extras: {
+        type: [String],
+        required: true,
+      },
+      areas: {
+        type: [String],
+        required: true,
+      },
     },
     steps: [
       {
