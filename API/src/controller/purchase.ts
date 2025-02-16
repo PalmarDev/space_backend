@@ -175,7 +175,7 @@ export const getPurchaseByCustomerIdAndPurchaseId = async (
   }
 };
 
-// Actualizar una compra por ID
+// Actualizar solo status o isActive de una compra
 export const updatePurchase = async (
   req: Request,
   res: Response,
@@ -183,52 +183,36 @@ export const updatePurchase = async (
 ): Promise<void> => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    const { status, isActive } = req.body;
 
-    // Si se actualizan los extras o el producto, recalcular el total
-    let total = 0;
-
-    if (updates.product) {
-      const foundProduct = await Product.findById(updates.product).lean();
-      if (!foundProduct) {
-        res.status(404).json({ success: false, message: "Producto no encontrado" });
-        return;
-      }
-      total += foundProduct.price;
-    } else {
-      const existingPurchase = await Purchase.findById(id).populate("product");
-      if (existingPurchase?.product && typeof existingPurchase.product !== "string") {
-        total += (existingPurchase.product as any).price;
-      }
+    // Validar que solo se actualicen status o isActive
+    if (Object.keys(req.body).some((key) => !["status", "isActive"].includes(key))) {
+      res.status(400).json({
+        success: false,
+        message: "Solo se pueden actualizar los campos 'status' o 'isActive'",
+      });
+      return;
     }
 
-    if (updates.extras) {
-      for (const item of updates.extras) {
-        const foundExtra = await Extra.findById(item.extra).lean();
-        if (!foundExtra) {
-          res
-            .status(404)
-            .json({ success: false, message: `Extra no encontrado: ${item.extra}` });
-          return;
-        }
-        if (item.isActive) {
-          total += foundExtra.price;
-        }
-      }
-    }
-
-    updates.total = total;
-
-    const purchase = await Purchase.findByIdAndUpdate(id, updates, { new: true })
+    // Actualizar la compra en la base de datos
+    const updatedPurchase = await Purchase.findByIdAndUpdate(
+      id,
+      { status, isActive },
+      { new: true },
+    )
       .populate("product")
       .populate("extras.extra");
 
-    if (!purchase) {
+    if (!updatedPurchase) {
       res.status(404).json({ success: false, message: "Compra no encontrada" });
       return;
     }
 
-    res.status(200).json({ success: true, data: purchase });
+    res.status(200).json({
+      success: true,
+      message: "Compra actualizada correctamente",
+      data: updatedPurchase,
+    });
   } catch (error) {
     next(error);
   }
