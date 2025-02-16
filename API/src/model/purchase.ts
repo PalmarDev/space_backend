@@ -22,6 +22,7 @@ export interface purchases extends Document {
   ];
   total: number;
   status: string;
+  inProject: boolean;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -72,6 +73,10 @@ const purchaseSchema = new Schema<purchases>(
     },
     status: {
       type: String,
+      required: true,
+    },
+    inProject: {
+      type: Boolean,
       required: true,
     },
     isActive: {

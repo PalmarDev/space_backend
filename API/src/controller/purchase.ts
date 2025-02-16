@@ -12,8 +12,16 @@ export const createPurchase = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const { customer, product, selectedAreas, price, extras, status, isActive } =
-      req.body;
+    const {
+      customer,
+      product,
+      selectedAreas,
+      price,
+      extras,
+      status,
+      inProject,
+      isActive,
+    } = req.body;
 
     // Verificar que el producto exista
     const foundProduct = await Product.findById(product).lean();
@@ -68,6 +76,7 @@ export const createPurchase = async (
       price,
       total,
       status,
+      inProject,
       isActive,
     });
 
@@ -183,10 +192,14 @@ export const updatePurchase = async (
 ): Promise<void> => {
   try {
     const { id } = req.params;
-    const { status, isActive } = req.body;
+    const { status, isActive, inProject } = req.body;
 
     // Validar que solo se actualicen status o isActive
-    if (Object.keys(req.body).some((key) => !["status", "isActive"].includes(key))) {
+    if (
+      Object.keys(req.body).some(
+        (key) => !["status", "isActive", "inProject"].includes(key),
+      )
+    ) {
       res.status(400).json({
         success: false,
         message: "Solo se pueden actualizar los campos 'status' o 'isActive'",
@@ -197,7 +210,7 @@ export const updatePurchase = async (
     // Actualizar la compra en la base de datos
     const updatedPurchase = await Purchase.findByIdAndUpdate(
       id,
-      { status, isActive },
+      { status, isActive, inProject },
       { new: true },
     )
       .populate("product")
