@@ -1,3 +1,4 @@
+import { updatePurchase } from "./purchase";
 import { purchases } from "./../model/purchase";
 import { Request, Response } from "express";
 import mongoose from "mongoose";
@@ -272,11 +273,19 @@ export const createProjectFromPurchase = async (
 
     await project.save();
 
-    res.status(201).json({
-      message: "Project created successfully.",
-      project,
-    });
-    return;
+    if (project) {
+      const updatePurchase = await Purchase.findByIdAndUpdate(
+        purchaseId,
+        { inProject: true },
+        { new: true },
+      );
+
+      if (!updatePurchase) {
+        res.status(404).json({ message: "Purchase not found." });
+        return;
+      }
+      res.status(200).json({ message: "Project created successfully.", project });
+    }
   } catch (error) {
     console.error("Error creating project:", error);
     res.status(500).json({ message: "Internal server error." });
