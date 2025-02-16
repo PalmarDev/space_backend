@@ -121,10 +121,14 @@ export const logoutCustomer = async (req: Request, res: Response) => {
 
     await Session.findByIdAndDelete(id);
 
+    res.cookie("next-auth.session-token", "");
+    res.cookie("next-auth.callback-url", "");
+    res.cookie("next-auth.csrf-token", "");
+
     // Limpiar las cookies usando res.clearCookie
-    res.clearCookie("next-auth.session-token", { path: "/" });
-    res.clearCookie("next-auth.callback-url", { path: "/" });
-    res.clearCookie("next-auth.csrf-token", { path: "/" });
+    // res.clearCookie("next-auth.session-token", { path: "/" });
+    // res.clearCookie("next-auth.callback-url", { path: "/" });
+    // res.clearCookie("next-auth.csrf-token", { path: "/" });
 
     res.status(200).json({ message: "Logout successful" });
   } catch (error) {
