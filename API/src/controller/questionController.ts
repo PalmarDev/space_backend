@@ -15,14 +15,12 @@ const fileExists = async (filePath: string): Promise<boolean> => {
 };
 
 export const createQuestion = async (req: Request, res: Response): Promise<void> => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-
   let files: Express.Multer.File[] = [];
   let uploadedFiles: string[] = [];
 
   try {
-    const { quest, category, text, note, select, people, questionnaireId } = req.body;
+    const { quest, category, text, note, selecteds, select, people, questionnaireId } =
+      req.body;
 
     if (req.files && Array.isArray(req.files)) {
       for (const file of req.files as Express.Multer.File[]) {
@@ -41,6 +39,7 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       category,
       text,
       note,
+      selecteds,
       select,
       people,
       files: uploadedFiles,
@@ -48,22 +47,16 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       deletedAt: null,
     });
 
-    const savedQuestion = await newQuestion.save({ session });
+    const savedQuestion = await newQuestion.save();
 
-    const questionnaire = await Questionnaire.findById(questionnaireId).session(session);
+    const questionnaire = await Questionnaire.findById(questionnaireId);
     if (!questionnaire) throw new Error("Cuestionario no encontrado");
 
-    questionnaire.questions.push({ quest: savedQuestion._id, isComplete: false });
-    await questionnaire.save({ session });
-
-    await session.commitTransaction();
-    session.endSession();
+    questionnaire.questions.push({ quest: savedQuestion._id, isComplete: true });
+    await questionnaire.save();
 
     res.status(201).json(savedQuestion);
   } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
-
     if (files.length > 0) {
       for (const file of files) {
         if (await fileExists(file.path)) {

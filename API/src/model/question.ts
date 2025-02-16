@@ -5,7 +5,7 @@ export interface Question extends Document {
   quest: string; // Pregunta
   category: string; // Categoría (Frontyard, Backyard, etc.)
   notes: [{ note: string }]; // Nota adicional
-  selected: [{ selected: string }]; // Si es una pregunta con selección
+  selecteds: [{ selected: string }]; // Si es una pregunta con selección
   select: boolean;
   people: number; // Número de personas asociadas
   files: string[]; // Archivos subidos por el cliente
@@ -25,7 +25,6 @@ const questionSchema = new Schema<Question>(
     category: {
       type: String,
       required: true,
-      enum: ["Frontyard", "Backyard", "General", "Extras"],
       match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
     },
     notes: [
@@ -36,7 +35,7 @@ const questionSchema = new Schema<Question>(
         },
       },
     ],
-    selected: [
+    selecteds: [
       {
         selected: {
           type: String,
