@@ -154,14 +154,24 @@ export const createProjectFromPurchase = async (
     // Verificar si la compra existe
     const purchase = await Purchase.findById(purchaseId);
 
-    // Verificar si el producto existe
-    const product = await Product.findById(purchase?.product);
-
     if (!purchase) {
       res.status(404).json({ message: "Purchase not found." });
       return;
     }
 
+    // 🔹 Verificar si la compra ya tiene un proyecto asociado
+    const existingProject = await Project.findOne({ purchase: purchaseId });
+
+    if (existingProject) {
+      res.status(400).json({
+        message: "A project is already associated with this purchase.",
+        project: existingProject,
+      });
+      return;
+    }
+
+    // Verificar si el producto existe
+    const product = await Product.findById(purchase.product);
     if (!product) {
       res.status(404).json({ message: "Product not found." });
       return;
@@ -189,15 +199,15 @@ export const createProjectFromPurchase = async (
     }
 
     // Generar un código numérico único para el proyecto
-    const projectCode = nanoid(6); // Código alfanumérico único de 6 caracteres
+    const projectCode = nanoid(6);
     const projectName = `${areaPrefix}-${projectCode}`;
 
     // Obtener los nombres de los extras usando los IDs de la compra
-    const extraIds = purchase.extras.map((extra) => extra.extra); // Extraemos los IDs de los extras
-    const extras = await Extra.find({ _id: { $in: extraIds } }); // Buscamos los extras por su ID
+    const extraIds = purchase.extras.map((extra) => extra.extra);
+    const extras = await Extra.find({ _id: { $in: extraIds } });
 
     const extrasList =
-      extras.map((extra) => extra.name).join(", ") || "No extras selected"; // Obtenemos los nombres de los extras
+      extras.map((extra) => extra.name).join(", ") || "No extras selected";
 
     // Descripción del proyecto, incluyendo los datos del producto y extras
     const projectDescriptionObj = {
@@ -213,7 +223,6 @@ export const createProjectFromPurchase = async (
       { type: "Extras", isComplete: false },
     ];
 
-    // Añadir categorías según las áreas activas en la compra
     purchase.selectedAreas.forEach((area) => {
       if (area.isActive) {
         const areaName = String(area.nameArea).toLowerCase();
@@ -226,10 +235,10 @@ export const createProjectFromPurchase = async (
       }
     });
 
-    // Crear el cuestionario con la estructura correcta
+    // Crear el cuestionario
     const questionnaire = new Questionnaire({
-      category: categories, // Ahora es un array de objetos
-      questions: [], // Se irán añadiendo preguntas luego
+      category: categories,
+      questions: [],
       isComplete: false,
     });
 
