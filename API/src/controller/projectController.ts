@@ -276,6 +276,7 @@ export const createProjectFromPurchase = async (
       message: "Project created successfully.",
       project,
     });
+    console.log("Project created successfully: ", project);
     return;
   } catch (error) {
     console.error("Error creating project:", error);

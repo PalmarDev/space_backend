@@ -14,60 +14,55 @@ const fileExists = async (filePath: string): Promise<boolean> => {
   }
 };
 
-export const createQuestion = async (req: Request, res: Response): Promise<void> => {
-  let files: Express.Multer.File[] = [];
-  let uploadedFiles: string[] = [];
-
-  try {
-    const { quest, category, text, note, selecteds, select, people, questionnaireId } =
-      req.body;
-
-    if (req.files && Array.isArray(req.files)) {
-      for (const file of req.files as Express.Multer.File[]) {
-        files.push(file);
+  export const createQuestion = async (req: Request, res: Response): Promise<void> => {
+    let files: Express.Multer.File[] = [];
+    let uploadedFiles: string[] = [];
+  
+    try {
+      const { quest, category, text, note, selecteds, select, people, questionnaireId } = req.body;
+  
+      // Verificar si ya existe una pregunta con el mismo título asociada al mismo questionnaireId
+      const existingQuestion = await Question.findOne({ quest, questionnaireId });
+      if (existingQuestion) {
+        res.status(400).json({ message: "Ya existe una pregunta con este título en la misma compra." });
+        return;
       }
-    }
-
-    if (files.length > 0) {
-      for (const file of files) {
-        uploadedFiles.push(file.path);
-      }
-    }
-
-    const newQuestion = new Question({
-      quest,
-      category,
-      text,
-      note,
-      selecteds,
-      select,
-      people,
-      files: uploadedFiles,
-      softDelete: false,
-      deletedAt: null,
-    });
-
-    const savedQuestion = await newQuestion.save();
-
-    const questionnaire = await Questionnaire.findById(questionnaireId);
-    if (!questionnaire) throw new Error("Cuestionario no encontrado");
-
-    questionnaire.questions.push({ quest: savedQuestion._id, isComplete: true });
-    await questionnaire.save();
-
-    res.status(201).json(savedQuestion);
-  } catch (error) {
-    if (files.length > 0) {
-      for (const file of files) {
-        if (await fileExists(file.path)) {
-          await fs.unlink(file.path);
+  
+      if (req.files && Array.isArray(req.files)) {
+        for (const file of req.files as Express.Multer.File[]) {
+          files.push(file);
         }
       }
+  
+      if (files.length > 0) {
+        for (const file of files) {
+          uploadedFiles.push(file.path);
+        }
+      }
+  
+      const newQuestion = new Question({
+        quest,
+        category,
+        text,
+        note,
+        selecteds,
+        select,
+        people,
+        questionnaireId,
+        files: uploadedFiles,
+        softDelete: false,
+        deletedAt: null,
+      });
+  
+      await newQuestion.save();
+  
+      res.status(201).json({ message: "Pregunta creada con éxito", question: newQuestion });
+    } catch (error) {
+      res.status(500).json({ message: "Error al crear la pregunta", error });
     }
+  };
 
-    res.status(500).json({ message: "Error al crear la pregunta", error });
-  }
-};
+
 
 // Obtener todas las preguntas
 export const getQuestions = async (req: Request, res: Response): Promise<void> => {
