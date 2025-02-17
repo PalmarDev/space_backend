@@ -215,7 +215,9 @@ export const createProjectFromPurchase = async (
       name: product.name,
       type: product.type,
       extras: extrasList,
-      areas: purchase.selectedAreas.map((area) => area.nameArea),
+      areas: purchase.selectedAreas
+        .filter((area) => area.isActive)
+        .map((area) => area.nameArea),
     };
 
     // Definir las categorías
