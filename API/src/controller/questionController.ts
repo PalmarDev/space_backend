@@ -14,55 +14,74 @@ const fileExists = async (filePath: string): Promise<boolean> => {
   }
 };
 
-  export const createQuestion = async (req: Request, res: Response): Promise<void> => {
-    let files: Express.Multer.File[] = [];
-    let uploadedFiles: string[] = [];
-  
-    try {
-      const { quest, category, text, note, selecteds, select, people, questionnaireId } = req.body;
-  
-      // Verificar si ya existe una pregunta con el mismo título asociada al mismo questionnaireId
-      const existingQuestion = await Question.findOne({ quest, questionnaireId });
-      if (existingQuestion) {
-        res.status(400).json({ message: "Ya existe una pregunta con este título en la misma compra." });
-        return;
-      }
-  
-      if (req.files && Array.isArray(req.files)) {
-        for (const file of req.files as Express.Multer.File[]) {
-          files.push(file);
-        }
-      }
-  
-      if (files.length > 0) {
-        for (const file of files) {
-          uploadedFiles.push(file.path);
-        }
-      }
-  
-      const newQuestion = new Question({
-        quest,
-        category,
-        text,
-        note,
-        selecteds,
-        select,
-        people,
-        questionnaireId,
-        files: uploadedFiles,
-        softDelete: false,
-        deletedAt: null,
-      });
-  
-      await newQuestion.save();
-  
-      res.status(201).json({ message: "Pregunta creada con éxito", question: newQuestion });
-    } catch (error) {
-      res.status(500).json({ message: "Error al crear la pregunta", error });
+export const createQuestion = async (req: Request, res: Response): Promise<void> => {
+  let files: Express.Multer.File[] = [];
+  let uploadedFiles: string[] = [];
+
+  try {
+    const { quest, category, text, note, selecteds, select, people, questionnaireId } =
+      req.body;
+
+    // Validaciones iniciales
+    if (!quest || !category || !questionnaireId) {
+      res.status(400).json({ message: "Faltan campos obligatorios" });
+      return;
     }
-  };
 
+    // Verificar si el cuestionario existe
+    const questionnaire = await Questionnaire.findById(questionnaireId);
+    if (!questionnaire) {
+      res.status(404).json({ message: "Cuestionario no encontrado" });
+      return;
+    }
 
+    // Manejo de archivos
+    if (req.files && Array.isArray(req.files)) {
+      files = req.files as Express.Multer.File[];
+      uploadedFiles = files.map((file) => file.path);
+    }
+
+    // Crear la nueva pregunta
+    const newQuestion = new Question({
+      quest,
+      category,
+      text,
+      note,
+      selecteds,
+      select,
+      people,
+      files: uploadedFiles,
+      softDelete: false,
+      deletedAt: null,
+    });
+
+    await newQuestion.save();
+
+    // Actualizar el cuestionario para asociarle la nueva pregunta
+    const updateQuestionnaire = await Questionnaire.findByIdAndUpdate(
+      questionnaireId,
+      { $push: { questions: { quest: newQuestion._id, isComplete: false } } },
+      { new: true },
+    )
+      .populate("questions")
+      .exec();
+
+    if (!updateQuestionnaire) {
+      res.status(404).json({ message: "Error al actualizar el cuestionario" });
+      return;
+    }
+
+    res.status(201).json({
+      message: "Pregunta creada y añadida al cuestionario con éxito",
+      question: newQuestion,
+      questionnaire: updateQuestionnaire,
+    });
+  } catch (error) {
+    console.error("Error al crear la pregunta:", error);
+    const messageError = error instanceof Error ? error.message : "Unknown error";
+    res.status(500).json({ message: "Error interno del servidor", error: messageError });
+  }
+};
 
 // Obtener todas las preguntas
 export const getQuestions = async (req: Request, res: Response): Promise<void> => {
