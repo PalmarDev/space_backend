@@ -46,7 +46,6 @@ const questionnaireSchema = new Schema<Questionnaire>(
         isComplete: {
           type: Boolean,
           required: true,
-          default: false,
         },
       },
     ],
