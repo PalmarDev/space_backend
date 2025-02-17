@@ -204,9 +204,9 @@ export const createProjectFromPurchase = async (
     const projectName = `${areaPrefix}-${projectCode}`;
 
     // Obtener los nombres de los extras usando los IDs de la compra
-    const extraIds = purchase.extras.map((extra) => extra.extra);
+    const activeExtras = purchase.extras.filter((extra) => extra.isActive);
+    const extraIds = activeExtras.map((extra) => extra.extra);
     const extras = await Extra.find({ _id: { $in: extraIds } });
-
     const extrasList =
       extras.map((extra) => extra.name).join(", ") || "No extras selected";
 
