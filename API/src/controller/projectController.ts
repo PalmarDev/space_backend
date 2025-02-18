@@ -105,6 +105,7 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
       { new: true },
     )
       .populate("questionnaire")
+      .populate("questionnaire.questions.question")
       .populate("purchase")
       .populate("team")
       .populate("development");
