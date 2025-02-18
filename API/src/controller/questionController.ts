@@ -60,11 +60,13 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
     // Actualizar el cuestionario para asociarle la nueva pregunta
     const updateQuestionnaire = await Questionnaire.findByIdAndUpdate(
       questionnaireId,
-      { $push: { questions: { quest: newQuestion._id, isComplete: true } } },
+      {
+        $push: {
+          questions: { quest: quest, question: newQuestion._id, isComplete: true },
+        },
+      },
       { new: true },
-    )
-      .populate("questions")
-      .exec();
+    ).populate("questions");
 
     if (!updateQuestionnaire) {
       res.status(404).json({ message: "Error al actualizar el cuestionario" });
