@@ -62,7 +62,7 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       questionnaireId,
       {
         $push: {
-          questions: { quest: quest, question: newQuestion._id, isComplete: true },
+          questions: { question: newQuestion._id, isComplete: true },
         },
       },
       { new: true },

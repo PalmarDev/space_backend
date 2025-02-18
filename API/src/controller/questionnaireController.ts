@@ -55,7 +55,7 @@ export const getQuestionnaireById = async (
 ): Promise<void> => {
   try {
     const questionnaire = await Questionnaire.findById(req.params.id)
-      .populate("questions") // Poblamos las referencias a preguntas
+      .populate("questions.question") // Poblamos la referencia 'question' dentro de 'questions'
       .exec();
 
     if (!questionnaire) {

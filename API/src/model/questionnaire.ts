@@ -10,7 +10,6 @@ export interface Questionnaire extends Document {
   ];
   questions: [
     {
-      quest: string;
       question: Schema.Types.ObjectId;
       isComplete: boolean;
     },
@@ -39,10 +38,6 @@ const questionnaireSchema = new Schema<Questionnaire>(
     ],
     questions: [
       {
-        quest: {
-          type: String,
-          required: false,
-        },
         question: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "Question",
