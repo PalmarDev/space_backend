@@ -28,7 +28,7 @@ export const getProjects = async (req: Request, res: Response): Promise<void> =>
 // Obtener un proyecto por ID
 export const getProjectById = async (req: Request, res: Response): Promise<void> => {
   try {
-    const project = await Project.findById(req.params.id)
+    const populatedProject = await Project.findById(req.params.id)
       .populate("questionnaire")
       .populate("questionnaire.questions.question")
       .populate("purchase")
@@ -36,12 +36,13 @@ export const getProjectById = async (req: Request, res: Response): Promise<void>
       .populate("development")
       .exec();
 
-    if (!project) {
+    console.log(populatedProject); // Aquí puedes ver cómo se llenan las referencias.
+
+    if (!populatedProject) {
       res.status(404).json({ message: "Proyecto no encontrado" });
       return;
     }
-
-    res.status(200).json(project);
+    res.status(200).json(populatedProject);
   } catch (error) {
     res.status(500).json({ message: "Error al obtener el proyecto", error });
   }
