@@ -28,6 +28,8 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       return;
     }
 
+    console.log("pregunta a agregar: ", req.body);
+
     // Verificar si el cuestionario existe
     const questionnaire = await Questionnaire.findById(questionnaireId);
     if (!questionnaire) {
@@ -35,13 +37,17 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       return;
     }
 
+    console.log("current cuestionnaire: ", questionnaire);
+
     // Verificar si ya existe una pregunta con el mismo 'quest' y 'category'
-    const questionExists = questionnaire.questions.some((item) => {
-      const questionId = item.question.toString();
-      return Question.findById(questionId).then((questionObj) => {
+    const questionExists = await Promise.all(
+      questionnaire.questions.map(async (item) => {
+        const questionId = item.question.toString();
+        const questionObj = await Question.findById(questionId);
+    
         return questionObj?.quest === quest && questionObj?.category === category;
-      });
-    });
+      })
+    ).then((results) => results.includes(true));
 
     if (questionExists) {
       res
@@ -69,6 +75,8 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       softDelete: false,
       deletedAt: null,
     });
+
+    
 
     await newQuestion.save();
 
