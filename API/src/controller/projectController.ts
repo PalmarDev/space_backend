@@ -61,6 +61,7 @@ export const getProjectByPurchaseId = async (
 
     const project = await Project.findOne({ purchase: purchaseId })
       .populate("questionnaire")
+      .populate("questionnaire.questions.question")
       .populate("purchase")
       .populate("team")
       .populate("development")
