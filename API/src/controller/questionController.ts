@@ -35,6 +35,21 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       return;
     }
 
+    // Verificar si ya existe una pregunta con el mismo 'quest' y 'category'
+    const questionExists = questionnaire.questions.some((item) => {
+      const questionId = item.question.toString();
+      return Question.findById(questionId).then((questionObj) => {
+        return questionObj?.quest === quest && questionObj?.category === category;
+      });
+    });
+
+    if (questionExists) {
+      res
+        .status(400)
+        .json({ message: "Ya existe una pregunta con ese nombre y categoría" });
+      return;
+    }
+
     // Manejo de archivos
     if (req.files && Array.isArray(req.files)) {
       files = req.files as Express.Multer.File[];
