@@ -30,6 +30,7 @@ export const getProjectById = async (req: Request, res: Response): Promise<void>
   try {
     const project = await Project.findById(req.params.id)
       .populate("questionnaire")
+      .populate("questionnaire.questions.question")
       .populate("purchase")
       .populate("team")
       .populate("development")
