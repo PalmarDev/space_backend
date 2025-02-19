@@ -19,7 +19,7 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
   let uploadedFiles: string[] = [];
 
   try {
-    const { quest, category, text, note, selecteds, select, people, questionnaireId } =
+    const { quest, category, text, notes, selecteds, select, people, questionnaireId } =
       req.body;
 
     // Validaciones iniciales
@@ -44,9 +44,9 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       questionnaire.questions.map(async (item) => {
         const questionId = item.question.toString();
         const questionObj = await Question.findById(questionId);
-    
+
         return questionObj?.quest === quest && questionObj?.category === category;
-      })
+      }),
     ).then((results) => results.includes(true));
 
     if (questionExists) {
@@ -67,7 +67,7 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       quest,
       category,
       text,
-      note,
+      notes,
       selecteds,
       select,
       people,
@@ -75,8 +75,6 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       softDelete: false,
       deletedAt: null,
     });
-
-    
 
     await newQuestion.save();
 
