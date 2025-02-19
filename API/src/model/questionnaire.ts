@@ -2,18 +2,14 @@ import mongoose, { Schema, Document } from "mongoose";
 
 export interface Questionnaire extends Document {
   _id: Schema.Types.ObjectId;
-  category: [
-    {
-      type: string;
-      isComplete: boolean;
-    },
-  ];
-  questions: [
-    {
-      question: Schema.Types.ObjectId;
-      isComplete: boolean;
-    },
-  ];
+  category: {
+    type: string;
+    isComplete: boolean;
+  }[];
+  questions: {
+    question: Schema.Types.ObjectId;
+    isComplete: boolean;
+  }[];
   isComplete: boolean;
   createdAt: Date;
   updatedAt: Date;

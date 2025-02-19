@@ -4,8 +4,8 @@ export interface Question extends Document {
   _id: Schema.Types.ObjectId;
   quest: string; // Pregunta
   category: string; // Categoría (Frontyard, Backyard, etc.)
-  notes: [{ note: string }]; // Nota adicional
-  selecteds: [{ selected: string }]; // Si es una pregunta con selección
+  notes: { note: string }[]; // Nota adicional
+  selecteds: { selected: string }[]; // Si es una pregunta con selección
   select: boolean;
   people: number; // Número de personas asociadas
   files: string[]; // Archivos subidos por el cliente
