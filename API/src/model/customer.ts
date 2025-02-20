@@ -48,24 +48,21 @@ const customerSchema = new Schema<User>(
       minlength: 8,
       maxlength: 256,
     },
-    phone: 
-      {
-        areaCode: {
-          type: String,
-          required: true,
-          validate: /^[0-9+]+$/,
-        },
-        number: {
-          type: String,
-          required: true,
-          validate: /^[0-9]+$/,
-        },
+    phone: {
+      areaCode: {
+        type: String,
+        required: true,
+        validate: /^[0-9+]+$/,
       },
+      number: {
+        type: String,
+        required: true,
+        validate: /^[0-9]+$/,
+      },
+    },
     skype: {
       type: String,
-      required: true,
       unique: true,
-      validate: /^[0-9/+#a-zA-ZáéíóúñÑ]+$/,
     },
     address: {
       type: String,
