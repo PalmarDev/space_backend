@@ -290,7 +290,14 @@ export const createProjectFromPurchase = async (
         res.status(404).json({ message: "Purchase not found." });
         return;
       }
-      res.status(200).json({ message: "Project created successfully.", project });
+      const projectPopulated = await Project.findById(project._id)
+        .populate("questionnaire")
+        .populate("purchase")
+        .populate("team");
+
+      res
+        .status(200)
+        .json({ message: "Project created successfully.", projectPopulated });
     }
   } catch (error) {
     console.error("Error creating project:", error);
