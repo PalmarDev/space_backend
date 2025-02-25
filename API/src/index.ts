@@ -16,17 +16,14 @@ import { access } from "fs";
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-const allowedOrigins = [
-  "http://localhost:3000", // Para desarrollo local
-  "https://0256-89-187-164-251.ngrok-free.app",
-];
-
-// https://space-creation.vercel.app
-// https://715vq04v-3000.use2.devtunnels.ms
-
 const corsOptions = {
-  origin: "http://localhost:3000",
-  credentials: true, // Permite el envío de cookies
+  origin: [
+    "http://localhost:3000",  // Permite llamadas desde Next.js en desarrollo
+    "http://192.168.12.43:3000",  // Si accedes desde la VM
+    "https://space-creation.vercel.app",  // Para producción
+    "https://02bvc130-3000.use.devtunnels.ms/"
+  ],
+  credentials: true,
   methods: ["GET", "POST", "PATCH", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"],
 };
