@@ -12,15 +12,15 @@ import { upload } from "../middleware/upload.js";
 
 const questionRouter = Router();
 
-questionRouter.post("/questions", verifyToken, upload.array("files"), createQuestion);
-questionRouter.get("/questions", verifyToken, getQuestions);
-questionRouter.get("/questions/:id", verifyToken, getQuestionById);
+questionRouter.post("/questions", verifyToken(), upload.array("files"), createQuestion);
+questionRouter.get("/questions", verifyToken(), getQuestions);
+questionRouter.get("/questions/:id", verifyToken(), getQuestionById);
 questionRouter.patch(
   "/questions/:id",
-  verifyToken,
+  verifyToken(),
   upload.array("files"),
   updateQuestion,
 );
-questionRouter.delete("/questions/:id", verifyToken, deleteQuestion);
+questionRouter.delete("/questions/:id", verifyToken(), deleteQuestion);
 
 export default questionRouter;

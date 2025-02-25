@@ -38,13 +38,15 @@ const userSchema = new Schema<User>(
     password: {
       type: String,
       required: true,
-      validate: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/,
+      minlength: 8,
+      maxlength: 256,
     },
     phone: {
       type: String,
       required: true,
       unique: true,
-      validate: /^[0-9/+-/#]{18}$/,
+      // Ajusta la expresión regular para permitir números de teléfono internacionales
+      validate: /^[+][0-9]{1,3}[0-9]{4,14}(?:x.+)?$/,
     },
     verified: {
       type: Boolean,

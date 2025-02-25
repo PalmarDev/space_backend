@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   createUser,
   authenticateUser,
+  unauthenticate,
   deleteUser,
   getUser,
   getUsers,
@@ -13,6 +14,7 @@ const userRouter = Router();
 
 userRouter.get("/users", getUsers);
 userRouter.post("/users/login", authenticateUser);
+userRouter.post("/users/logout/:id", unauthenticate);
 userRouter.get("/users/:id", getUser);
 userRouter.post("/users", upload.single("picture"), createUser);
 userRouter.patch("/users/:id", upload.single("picture"), updateUser);

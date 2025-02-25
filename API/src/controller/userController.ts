@@ -75,29 +75,34 @@ export const authenticateUser = async (req: Request, res: Response): Promise<voi
       // Si la sesión existe y está expirada, actualizarla
       const isExpired = session.expiretAt < new Date();
       if (isExpired) {
-        //session.token = token;
-        session.expiretAt = new Date(Date.now() + 1000 * 60 * 60); // 1 hora
+        session.token.node = token; // Asignamos el JWT generado a 'node'
+        session.expiretAt = new Date(Date.now() + 3600000); // Actualizar la fecha de expiración
         session.updatedAt = new Date();
+        await session.save();
       } else if (session.ubication.userAgent !== userAgent) {
         // Si el agente de usuario es diferente, crear una nueva sesión
         session = new Session({
-          token,
+          token: {
+            node: token, // Asignamos el token en el formato correcto
+          },
           userId: user._id,
           customerId: null,
-          ubication: { ipAddress, userAgent },
+          ubication: { ipAddress, userAgent, geolocation: "unknown" },
         });
+        await session.save();
       }
     } else {
-      // Si no hay sesión, crear una nueva
+      // Si no existe sesión, crear una nueva
       session = new Session({
-        token,
+        token: {
+          node: token, // Asegúrate de asignar el token a 'node' dentro de 'token'
+        },
         userId: user._id,
         customerId: null,
-        ubication: { ipAddress, userAgent },
+        ubication: { ipAddress, userAgent, geolocation: "unknown" },
       });
+      await session.save();
     }
-
-    await session.save();
 
     res.status(200).json({ message: "Authentication successful", session });
   } catch (error) {
@@ -134,10 +139,10 @@ export const getUsers = async (_req: Request, res: Response): Promise<void> => {
 export const updateUser = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const { name, lastname, email, password, phone, role, picture } = req.body;
+    const { name, lastname, email, password, phone, role, picture, verified } = req.body;
     const updatedUser = await User.findByIdAndUpdate(
       id,
-      { name, lastname, email, password, phone, role, picture },
+      { name, lastname, email, password, phone, role, picture, verified },
       { new: true },
     );
     if (!updatedUser) {
@@ -173,5 +178,16 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ message: "Error deleting user", error: errorMessage });
+  }
+};
+
+export const unauthenticate = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    await Session.findByIdAndDelete(id);
+    res.status(200).json({ message: "User unauthenticated successfully" });
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    res.status(500).json({ message: "Error unauthenticating user", error: errorMessage });
   }
 };

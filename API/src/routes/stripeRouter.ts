@@ -12,7 +12,7 @@ import { verifyToken } from "../middleware/authentication.js";
 
 const router = express.Router();
 
-router.post("/process-purchase", verifyToken, processPurchase);
+router.post("/process-purchase", verifyToken(), processPurchase);
 
 router.post(
   "/webhook",
@@ -34,14 +34,14 @@ router.post(
   },
 );
 
-router.get("/transaction/:sessionId", verifyToken, getStripeTransactionsBySessionId);
+router.get("/transaction/:sessionId", verifyToken(), getStripeTransactionsBySessionId);
 
 router.get(
   "/transaction/purchase/:purchaseId",
-  verifyToken,
+  verifyToken(),
   getStripeTransactionByPurchaseId,
 );
 
-router.patch("/transaction/:id", verifyToken, updateTransaction);
+router.patch("/transaction/:id", verifyToken(), updateTransaction);
 
 export default router;
