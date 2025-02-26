@@ -36,8 +36,6 @@ export const getProjectById = async (req: Request, res: Response): Promise<void>
       .populate("development")
       .exec();
 
-    console.log(populatedProject); // Aquí puedes ver cómo se llenan las referencias.
-
     if (!populatedProject) {
       res.status(404).json({ message: "Proyecto no encontrado" });
       return;

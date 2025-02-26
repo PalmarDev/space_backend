@@ -28,16 +28,12 @@ export const createQuestion = async (req: Request, res: Response): Promise<void>
       return;
     }
 
-    console.log("pregunta a agregar: ", req.body);
-
     // Verificar si el cuestionario existe
     const questionnaire = await Questionnaire.findById(questionnaireId);
     if (!questionnaire) {
       res.status(404).json({ message: "Cuestionario no encontrado" });
       return;
     }
-
-    console.log("current cuestionnaire: ", questionnaire);
 
     // Verificar si ya existe una pregunta con el mismo 'quest' y 'category'
     const questionExists = await Promise.all(
