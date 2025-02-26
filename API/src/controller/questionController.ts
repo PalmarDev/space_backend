@@ -130,7 +130,9 @@ export const updateQuestion = async (req: Request, res: Response): Promise<void>
       new: true,
     });
     if (!updatedQuestion) res.status(404).json({ message: "Pregunta no encontrada" });
-    res.status(200).json(updatedQuestion);
+    res
+      .status(200)
+      .json({ message: "Question updated successfully", question: updatedQuestion });
   } catch (error) {
     res.status(500).json({ message: "Error al actualizar la pregunta", error });
   }
