@@ -18,10 +18,11 @@ const PORT = process.env.PORT || 4000;
 
 const corsOptions = {
   origin: [
-    "http://localhost:3000",  // Permite llamadas desde Next.js en desarrollo
-    "http://192.168.12.43:3000",  // Si accedes desde la VM
-    "https://space-creation.vercel.app",  // Para producción
-    "https://02bvc130-3000.use.devtunnels.ms/"
+    "http://localhost:3000", // Permite llamadas desde Next.js en desarrollo
+    "http://192.168.12.43:3000", // Si accedes desde la VM
+    "https://space-creation.vercel.app", // Para producción
+    "https://02bvc130-3000.use.devtunnels.ms/",
+    "http://localhost:3001",
   ],
   credentials: true,
   methods: ["GET", "POST", "PATCH", "DELETE"],
