@@ -11,6 +11,7 @@ import stripeRouter from "./routes/stripeRouter.js";
 import questionRouter from "./routes/questionRouter.js";
 import questionnaireRouter from "./routes/quetionnarieRouter.js";
 import projectRouter from "./routes/projectRouter.js";
+import fileRouter from "./routes/fileRouter.js";
 import { access } from "fs";
 
 const app = express();
@@ -45,6 +46,7 @@ app.use("/space", stripeRouter);
 app.use("/space", questionRouter);
 app.use("/space", questionnaireRouter);
 app.use("/space", projectRouter);
+app.use("/space", fileRouter);
 
 // Start Server
 app.listen(PORT, () => {
