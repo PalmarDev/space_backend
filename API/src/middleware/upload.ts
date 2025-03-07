@@ -1,38 +1,27 @@
-import multer from "multer";
+import multer from "multer"; // Importamos multer correctamente
 import path from "path";
 import fs from "fs";
+import { fileURLToPath } from "url";
 
-// Configuración de almacenamiento
+// Obtener la ruta del directorio actual con import.meta.url
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Configuración de almacenamiento de Multer
 const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
+  destination: (req, file, cb) => {
     const uploadPath = path.join(__dirname, "../public/uploads/questions/");
-    fs.mkdirSync(uploadPath, { recursive: true });
-    cb(null, uploadPath);
+    fs.mkdirSync(uploadPath, { recursive: true }); // Asegúrate de que el directorio exista
+    cb(null, uploadPath); // Pasa el destino al callback
   },
-  filename: function (req, file, cb) {
-    cb(null, `${Date.now()}-${file.originalname}`);
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const filename =
+      file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname);
+    cb(null, filename);
   },
 });
 
-// Configuración de validación de archivos
-export const upload = multer({
-  storage,
-  fileFilter: (req, file, cb) => {
-    const allowedExtensions = [
-      ".png",
-      ".jpg",
-      ".jpeg",
-      ".webp",
-      ".pdf",
-      ".docx",
-      ".xlsx",
-    ];
-    const ext = path.extname(file.originalname).toLowerCase();
-    if (allowedExtensions.includes(ext)) {
-      cb(null, true); // Permitir archivo
-    } else {
-      cb(new Error("Formato de archivo no permitido")); // Rechazar archivo
-    }
-  },
-  limits: { fileSize: 10 * 1024 * 1024 }, // Limitar a 10MB
-}).array("files", 5); // Permitir hasta 5 archivos a la vez
+const upload = multer({ storage: storage }).array("files", 10); // 10 es el número máximo de archivos
+
+export { upload };

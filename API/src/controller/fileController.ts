@@ -2,41 +2,48 @@ import { Request, Response } from "express";
 import File from "../model/file.js"; // Ruta al modelo File
 import { upload } from "../middleware/upload.js"; // Ruta de configuración multer
 import Project from "../model/project.js"; // Modelo de Proyecto
+import fs from "fs"; // Necesario para eliminar archivos
 
-// Controlador para manejar la subida de múltiples archivos
 export const uploadFiles = async (req: Request, res: Response) => {
-  // Aquí Multer procesará los archivos antes de llegar al controlador
-  upload(req, res, async (err) => {
+  upload(req, res, async (err: Error | any) => {
     if (err instanceof Error) {
-      // Error relacionado con Multer
       return res.status(400).json({ message: err.message });
     }
 
-    // Asegúrate de que los archivos fueron cargados
     if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
       return res.status(400).json({ message: "No files uploaded" });
     }
 
+    const uploadedFiles = (req.files as Express.Multer.File[]).map((file) => ({
+      path: file.path,
+      filename: file.filename,
+    }));
+
     try {
       // Obtener el ID del proyecto desde el cuerpo de la solicitud
-      const projectId = req.body.projectId;
-
-      // Buscar el proyecto en la base de datos
+      const projectId = req.body.project;
       const project = await Project.findById(projectId);
       if (!project) {
+        // Eliminar los archivos si no encontramos el proyecto
+        uploadedFiles.forEach((file) => fs.unlinkSync(file.path));
         return res.status(404).json({ message: "Project not found" });
       }
 
       // Guardar los archivos en la base de datos
       const files = (req.files as Express.Multer.File[]).map((file) => ({
-        path: file.path,
+        path: `/public/uploads/questions/${file.filename}`, // Guarda la ruta relativa
         filename: file.filename,
         project: projectId,
         softDelete: false,
       }));
 
-      // Insertar los archivos en la base de datos
       const savedFiles = await File.insertMany(files);
+
+      // Si la inserción en la base de datos falla, elimina los archivos subidos
+      if (!savedFiles) {
+        uploadedFiles.forEach((file) => fs.unlinkSync(file.path));
+        return res.status(500).json({ message: "Error saving files to the database" });
+      }
 
       // Responder con los archivos guardados
       return res.status(201).json({
@@ -45,6 +52,8 @@ export const uploadFiles = async (req: Request, res: Response) => {
       });
     } catch (error) {
       console.error(error);
+      // Eliminar los archivos si ocurre un error
+      uploadedFiles.forEach((file) => fs.unlinkSync(file.path));
       return res.status(500).json({ message: "Error uploading files" });
     }
   });
