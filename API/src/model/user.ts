@@ -42,11 +42,16 @@ const userSchema = new Schema<User>(
       maxlength: 256,
     },
     phone: {
-      type: String,
-      required: true,
-      unique: true,
-      // Ajusta la expresión regular para permitir números de teléfono internacionales
-      validate: /^[+][0-9]{1,3}[0-9]{4,14}(?:x.+)?$/,
+      areaCode: {
+        type: String,
+        required: true,
+        validate: /^[0-9+]+$/,
+      },
+      number: {
+        type: String,
+        required: true,
+        validate: /^[0-9]+$/,
+      },
     },
     verified: {
       type: Boolean,
