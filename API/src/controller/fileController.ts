@@ -33,6 +33,7 @@ export const uploadFiles = async (req: Request, res: Response) => {
       const files = (req.files as Express.Multer.File[]).map((file) => ({
         path: `/public/uploads/questions/${file.filename}`, // Guarda la ruta relativa
         filename: file.filename,
+        category: req.body.category,
         project: projectId,
         softDelete: false,
       }));
