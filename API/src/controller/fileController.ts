@@ -84,7 +84,6 @@ export const viewFilesByProject = async (req: Request, res: Response): Promise<v
   try {
     const { id } = req.params;
     const project = await Project.findById(id);
-    console.log(project);
     if (!project) {
       res.status(404).json({ message: "Project not found" });
       return;
