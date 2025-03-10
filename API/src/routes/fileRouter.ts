@@ -11,7 +11,7 @@ const router = express.Router();
 router.post("/upload", uploadFiles); // Multer se maneja dentro de uploadFiles
 
 // Ruta para manejar la descarga de archivos
-router.get("/files/:id", downloadFile);
+router.get("/files/download/:id", downloadFile);
 
 // Ruta para manejar la descarga de archivos
 router.get("/files/:id", viewFilesByProject);
