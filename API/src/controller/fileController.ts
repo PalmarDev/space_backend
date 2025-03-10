@@ -79,3 +79,19 @@ export const downloadFile = async (req: Request, res: Response): Promise<void> =
     res.status(500).json({ message: "Error downloading file" });
   }
 };
+
+export const viewFilesByProject = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const project = await Project.findById(id);
+    if (!project) {
+      res.status(404).json({ message: "Project not found" });
+      return;
+    }
+    const files = await File.find({ project: id, softDelete: false });
+    res.status(200).json({ message: "Files found", files: files });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Error downloading file" });
+  }
+};
