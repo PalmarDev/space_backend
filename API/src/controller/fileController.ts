@@ -84,11 +84,12 @@ export const viewFilesByProject = async (req: Request, res: Response): Promise<v
   try {
     const { id } = req.params;
     const project = await Project.findById(id);
+    console.log(project);
     if (!project) {
       res.status(404).json({ message: "Project not found" });
       return;
     }
-    const files = await File.find({ project: id, softDelete: false });
+    const files = await File.find({ project: project._id, softDelete: false });
     res.status(200).json({ message: "Files found", files: files });
   } catch (error) {
     console.error(error);
