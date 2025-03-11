@@ -17,43 +17,62 @@ export const uploadFiles = async (req: Request, res: Response) => {
     const uploadedFiles = (req.files as Express.Multer.File[]).map((file) => ({
       path: file.path,
       filename: file.filename,
+      originalname: file.originalname,
     }));
 
     try {
-      // Obtener el ID del proyecto desde el cuerpo de la solicitud
       const projectId = req.body.project;
       const project = await Project.findById(projectId);
       if (!project) {
-        // Eliminar los archivos si no encontramos el proyecto
         uploadedFiles.forEach((file) => fs.unlinkSync(file.path));
         return res.status(404).json({ message: "Project not found" });
       }
 
-      // Guardar los archivos en la base de datos
-      const files = (req.files as Express.Multer.File[]).map((file) => ({
-        path: `/public/uploads/questions/${file.filename}`, // Guarda la ruta relativa
+      // Verificar archivos duplicados por nombre original
+      const existingFiles = await File.find({
+        project: projectId,
+        originalname: { $in: uploadedFiles.map((file) => file.originalname) },
+        softDelete: false,
+      });
+
+      const existingOriginalNames = existingFiles.map((file) => file.originalname);
+
+      // Filtrar archivos no duplicados
+      const newFiles = uploadedFiles.filter(
+        (file) => !existingOriginalNames.includes(file.originalname),
+      );
+
+      // Eliminar archivos duplicados del sistema de archivos
+      uploadedFiles
+        .filter((file) => existingOriginalNames.includes(file.originalname))
+        .forEach((file) => fs.unlinkSync(file.path));
+
+      if (newFiles.length === 0) {
+        return res.status(400).json({
+          message: "No new files to upload. All files were duplicates.",
+          duplicates: existingOriginalNames,
+        });
+      }
+
+      // Preparar archivos para guardar en la base de datos
+      const filesToSave = newFiles.map((file) => ({
+        path: `/public/uploads/questions/${file.filename}`,
         filename: file.filename,
+        originalname: file.originalname,
         category: req.body.category,
         project: projectId,
         softDelete: false,
       }));
 
-      const savedFiles = await File.insertMany(files);
+      const savedFiles = await File.insertMany(filesToSave);
 
-      // Si la inserción en la base de datos falla, elimina los archivos subidos
-      if (!savedFiles) {
-        uploadedFiles.forEach((file) => fs.unlinkSync(file.path));
-        return res.status(500).json({ message: "Error saving files to the database" });
-      }
-
-      // Responder con los archivos guardados
       return res.status(201).json({
         message: "Files uploaded successfully",
-        files: savedFiles,
+        uploadedFiles: savedFiles,
+        duplicates: existingOriginalNames,
       });
     } catch (error) {
       console.error(error);
-      // Eliminar los archivos si ocurre un error
       uploadedFiles.forEach((file) => fs.unlinkSync(file.path));
       return res.status(500).json({ message: "Error uploading files" });
     }
