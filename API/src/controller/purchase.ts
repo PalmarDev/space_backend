@@ -108,7 +108,7 @@ export const getPurchases = async (
     const purchases = await Purchase.find(query)
       .populate({
         path: "customer",
-        select: "name lastName",
+        select: "-_id name lastName",
       })
       .populate("product")
       .populate("extras.extra");
