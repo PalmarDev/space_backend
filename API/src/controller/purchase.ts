@@ -106,7 +106,10 @@ export const getPurchases = async (
     const query = includeDeleted === "true" ? {} : { softDelete: false };
 
     const purchases = await Purchase.find(query)
-      .populate("customer")
+      .populate({
+        path: "customer",
+        select: "name lastName",
+      })
       .populate("product")
       .populate("extras.extra");
 
