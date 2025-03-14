@@ -4,6 +4,7 @@ import Purchase from "../model/purchase.js";
 import Product from "../model/product.js";
 import Extra from "../model/extra.js";
 import { get } from "axios";
+import { nanoid } from "nanoid";
 
 // Crear una nueva compra
 export const createPurchase = async (
@@ -67,8 +68,12 @@ export const createPurchase = async (
     // Calcular el total
     const total = foundProduct.price + extrasTotal;
 
+    const nameCode = nanoid(6);
+    const name = `Purchase-${nameCode}`;
+
     // Crear la compra
     const purchase = new Purchase({
+      name,
       customer,
       product,
       extras,

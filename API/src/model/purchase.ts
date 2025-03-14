@@ -2,6 +2,7 @@ import mongoose, { Schema, Document } from "mongoose";
 
 export interface purchases extends Document {
   _id: Schema.Types.ObjectId;
+  name: string;
   customer: Schema.Types.ObjectId;
   product: Schema.Types.ObjectId;
   extras: [
@@ -32,6 +33,12 @@ export interface purchases extends Document {
 
 const purchaseSchema = new Schema<purchases>(
   {
+    name: {
+      type: String,
+      required: true,
+      minlength: 3,
+      maxlength: 256,
+    },
     customer: {
       type: Schema.Types.ObjectId,
       ref: "Customer",
