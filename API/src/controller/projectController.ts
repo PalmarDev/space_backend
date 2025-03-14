@@ -32,6 +32,7 @@ export const getProjectById = async (req: Request, res: Response): Promise<void>
       .populate("questionnaire")
       .populate("questionnaire.questions.question")
       .populate("purchase")
+      .populate("purchase.customer")
       .populate("team")
       .populate("development")
       .exec();
