@@ -65,7 +65,6 @@ const userSchema = new Schema<User>(
       type: String,
       required: true,
       enum: ["USER", "DS", "PM", "QA", "HR", "ADMIN"],
-      default: "USER",
     },
     picture: {
       type: String,

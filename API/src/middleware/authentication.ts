@@ -3,51 +3,49 @@ import jwt from "jsonwebtoken";
 import fs from "fs";
 import path from "path";
 
-// Cargar la clave pública
+// Cargar la clave pública para verificar el token
 const publicKey = fs.readFileSync(path.resolve("keys", "public.pem"), "utf8");
 
 export const verifyToken = (allowedRoles: string[] = []): RequestHandler => {
   return (req: Request, res: Response, next: NextFunction): void => {
     const authHeader = req.headers.authorization;
 
-    // Verificar si authHeader está presente y comienza con "Bearer "
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      // No usar return, solo responder aquí
-      res.status(401).json({ message: "Unauthorized" });
-      return; // Finalizamos la ejecución del middleware sin continuar con next()
+    if (!authHeader?.startsWith("Bearer ")) {
+      res.status(401).json({ message: "Unauthorized: No token provided" });
+      return;
     }
 
     const token = authHeader.split(" ")[1];
 
     try {
-      // Verificar el token JWT
-      const decoded: any = jwt.verify(token, publicKey, { algorithms: ["RS256"] });
-      req.user = decoded;
+      const decoded = jwt.verify(token, publicKey, { algorithms: ["RS256"] }) as {
+        role?: string;
+      };
 
-      // Verificar si req.user está presente y no es undefined
-      if (!req.user) {
-        res.status(401).json({ message: "User data is missing in token" });
-        return; // Terminamos el flujo si no hay datos del usuario
+      if (!decoded || !decoded.role) {
+        res.status(401).json({ message: "Invalid token: Missing role information" });
+        return;
       }
 
-      // Verificar si el rol está permitido
-      if (
-        allowedRoles.length > 0 &&
-        req.user.role &&
-        !allowedRoles.includes(req.user.role)
-      ) {
+      // Guardamos el usuario autenticado en `req.authUser` en lugar de sobrescribir `req.user`
+      (req as any).authUser = decoded;
+
+      if (allowedRoles.length > 0 && !allowedRoles.includes(decoded.role)) {
         res.status(403).json({
           message: "Forbidden: You don't have permission to access this resource",
         });
-        return; // Terminamos el flujo si el rol no es permitido
+        return;
       }
 
-      // Si todo está bien, pasamos el control a la siguiente función
-      next(); // Llamamos a next() solo si no se ha enviado una respuesta ya
-    } catch (error) {
-      // En caso de que el token sea inválido o haya un error con la validación
-      res.status(401).json({ message: "Invalid or expired token" });
-      return; // Terminamos el flujo si hay un error
+      next();
+    } catch (error: any) {
+      console.error("Token verification error:", error);
+      if (error.name === "TokenExpiredError") {
+        res.status(401).json({ message: "Token expired" });
+        return;
+      }
+      res.status(401).json({ message: "Invalid token" });
+      return;
     }
   };
 };

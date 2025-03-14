@@ -13,6 +13,7 @@ export interface User extends Document {
   birthdate: Date;
   verified: boolean;
   isActive: boolean;
+  role: string;
   softDelete: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -80,6 +81,10 @@ const customerSchema = new Schema<User>(
     isActive: {
       type: Boolean,
       default: true,
+    },
+    role: {
+      type: String,
+      default: "Customer",
     },
     softDelete: {
       type: Boolean,

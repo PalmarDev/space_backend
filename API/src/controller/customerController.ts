@@ -75,7 +75,7 @@ export const authenticateCustomer = async (req: Request, res: Response) => {
     const userAgent = req.headers["user-agent"] || "unknown";
 
     // Generar token JWT para Node
-    const nodeToken = jwt.sign({ id: customer._id }, privateKey, {
+    const nodeToken = jwt.sign({ id: customer._id, role: customer.role }, privateKey, {
       algorithm: "RS256",
       expiresIn: "1h",
     });
