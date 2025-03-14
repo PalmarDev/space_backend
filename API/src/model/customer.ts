@@ -25,14 +25,14 @@ const customerSchema = new Schema<User>(
     name: {
       type: String,
       required: true,
-      minlength: 3,
+      minlength: 2,
       maxlength: 256,
       validate: /^[A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
     },
     lastname: {
       type: String,
       required: true,
-      minlength: 3,
+      minlength: 2,
       maxlength: 256,
       validate: /^[A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
     },
@@ -41,7 +41,7 @@ const customerSchema = new Schema<User>(
       required: true,
       unique: true,
       lowercase: true,
-      validate: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      validate: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     },
     password: {
       type: String,

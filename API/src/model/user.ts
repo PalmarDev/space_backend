@@ -33,7 +33,7 @@ const userSchema = new Schema<User>(
       type: String,
       required: true,
       unique: true,
-      validate: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      validate: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     },
     password: {
       type: String,
