@@ -14,6 +14,7 @@ import questionRouter from "./routes/questionRouter.js";
 import questionnaireRouter from "./routes/quetionnarieRouter.js";
 import projectRouter from "./routes/projectRouter.js";
 import fileRouter from "./routes/fileRouter.js";
+import developmentRouter from "./routes/developmentRouter.js";
 import { access } from "fs";
 
 const app = express();
@@ -54,6 +55,7 @@ app.use("/space", questionRouter);
 app.use("/space", questionnaireRouter);
 app.use("/space", projectRouter);
 app.use("/space", fileRouter);
+app.use("/space", developmentRouter);
 
 // Start Server
 app.listen(PORT, () => {
