@@ -4,6 +4,7 @@ import path from "path";
 import { connectDB } from "./config/dbConfig.js";
 import cors from "cors";
 import "dotenv/config";
+import rootRouter from "./routes/rootRouter.js";
 import userRouter from "./routes/userRouter.js";
 import customerRouter from "./routes/customerRouter.js";
 import extraRouter from "./routes/extraRouter.js";
@@ -45,6 +46,7 @@ app.use("/public", express.static(path.join(__dirname, "public")));
 connectDB();
 
 // Routes
+app.use("/", rootRouter);
 app.use("/space", userRouter);
 app.use("/space", customerRouter);
 app.use("/space", extraRouter);
