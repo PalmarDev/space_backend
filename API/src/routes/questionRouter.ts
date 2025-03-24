@@ -10,10 +10,10 @@ import { verifyToken } from "../middleware/authentication.js";
 
 const questionRouter = Router();
 
-questionRouter.post("/questions", verifyToken(), createQuestion);
-questionRouter.get("/questions", verifyToken(), getQuestions);
-questionRouter.get("/questions/:id", verifyToken(), getQuestionById);
-questionRouter.patch("/questions/:id", verifyToken(), updateQuestion);
-questionRouter.delete("/questions/:id", verifyToken(), deleteQuestion);
+questionRouter.post("/questions", createQuestion);
+questionRouter.get("/questions", getQuestions);
+questionRouter.get("/questions/:id", getQuestionById);
+questionRouter.patch("/questions/:id", updateQuestion);
+questionRouter.delete("/questions/:id", deleteQuestion);
 
 export default questionRouter;
