@@ -10,7 +10,7 @@ import { nanoid } from "nanoid";
 export const createPurchase = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const {
@@ -27,17 +27,21 @@ export const createPurchase = async (
     // Verificar que el producto exista
     const foundProduct = await Product.findById(product).lean();
     if (!foundProduct) {
-      res.status(404).json({ success: false, message: "Producto no encontrado" });
+      res
+        .status(404)
+        .json({ success: false, message: "Producto no encontrado" });
       return;
     }
 
     // Verificar que las áreas seleccionadas sean válidas
     const validAreas = selectedAreas.every(
       (area: { nameArea: string; isActive: boolean }) =>
-        typeof area.nameArea === "string" && typeof area.isActive === "boolean",
+        typeof area.nameArea === "string" && typeof area.isActive === "boolean"
     );
     if (!validAreas) {
-      res.status(400).json({ success: false, message: "Áreas seleccionadas no válidas" });
+      res
+        .status(400)
+        .json({ success: false, message: "Áreas seleccionadas no válidas" });
       return;
     }
 
@@ -49,7 +53,10 @@ export const createPurchase = async (
         if (!foundExtra) {
           res
             .status(404)
-            .json({ success: false, message: `Extra no encontrado: ${item.extra}` });
+            .json({
+              success: false,
+              message: `Extra no encontrado: ${item.extra}`,
+            });
           return;
         }
 
@@ -69,7 +76,7 @@ export const createPurchase = async (
     const total = foundProduct.price + extrasTotal;
 
     const nameCode = nanoid(6);
-    const name = `Purchase-${nameCode}`;
+    const name = `${nameCode}`;
 
     // Crear la compra
     const purchase = new Purchase({
@@ -99,7 +106,7 @@ export const createPurchase = async (
 export const getPurchases = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const { includeDeleted } = req.query;
@@ -123,7 +130,7 @@ export const getPurchases = async (
 export const getPurchaseById = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const { id } = req.params;
@@ -147,7 +154,7 @@ export const getPurchaseById = async (
 export const getPurchasesByCustomerId = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const { id } = req.params;
@@ -171,7 +178,7 @@ export const getPurchasesByCustomerId = async (
 export const getPurchaseByCustomerIdAndPurchaseId = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const { customerId, id } = req.params;
@@ -196,7 +203,7 @@ export const getPurchaseByCustomerIdAndPurchaseId = async (
 export const updatePurchase = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const { id } = req.params;
@@ -205,7 +212,7 @@ export const updatePurchase = async (
     // Validar que solo se actualicen status o isActive
     if (
       Object.keys(req.body).some(
-        (key) => !["status", "isActive", "inProject"].includes(key),
+        (key) => !["status", "isActive", "inProject"].includes(key)
       )
     ) {
       res.status(400).json({
@@ -219,7 +226,7 @@ export const updatePurchase = async (
     const updatedPurchase = await Purchase.findByIdAndUpdate(
       id,
       { status, isActive, inProject },
-      { new: true },
+      { new: true }
     )
       .populate("product")
       .populate("extras.extra");
@@ -243,14 +250,14 @@ export const updatePurchase = async (
 export const softDeletePurchase = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const { id } = req.params;
     const purchase = await Purchase.findByIdAndUpdate(
       id,
       { softDelete: true, deletedAt: new Date() },
-      { new: true },
+      { new: true }
     );
     if (!purchase) {
       res.status(404).json({ success: false, message: "Compra no encontrada" });
@@ -271,14 +278,14 @@ export const softDeletePurchase = async (
 export const restorePurchase = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const { id } = req.params;
     const purchase = await Purchase.findByIdAndUpdate(
       id,
       { softDelete: false, deletedAt: null },
-      { new: true },
+      { new: true }
     );
     if (!purchase) {
       res.status(404).json({ success: false, message: "Compra no encontrada" });

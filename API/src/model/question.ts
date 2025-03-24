@@ -4,6 +4,7 @@ export interface Question extends Document {
   _id: Schema.Types.ObjectId;
   quest: string; // Pregunta
   category: string; // Categoría (Frontyard, Backyard, etc.)
+  type: string;
   notes: { note: string }[]; // Nota adicional
   selecteds: { selected: string }[]; // Si es una pregunta con selección
   select: boolean;
@@ -23,6 +24,11 @@ const questionSchema = new Schema<Question>(
       match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
     },
     category: {
+      type: String,
+      required: true,
+      match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
+    },
+    type: {
       type: String,
       required: true,
       match: /^[0-9A-Za-zñÑáÁéÉíÍóÓúÚ\s]+$/,
@@ -68,7 +74,7 @@ const questionSchema = new Schema<Question>(
     timestamps: true,
     versionKey: false,
     collection: "question",
-  },
+  }
 );
 
 const Question = mongoose.model<Question>("Question", questionSchema);
