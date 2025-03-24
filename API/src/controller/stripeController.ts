@@ -4,7 +4,9 @@ import { STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET } from "../config/dotenv.js";
 import Purchase from "../model/purchase.js";
 import StripeTransaction from "../model/stripeTransaction.js";
 
-const stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2025-01-27.acacia" });
+const stripe = new Stripe(STRIPE_SECRET_KEY, {
+  apiVersion: "2025-01-27.acacia",
+});
 
 interface PurchaseRequest {
   purchaseId: string;
@@ -12,7 +14,7 @@ interface PurchaseRequest {
 
 export const processPurchase = async (
   req: Request<{}, {}, { purchaseId: string }>,
-  res: Response,
+  res: Response
 ): Promise<void> => {
   try {
     const { purchaseId } = req.body;
@@ -28,7 +30,11 @@ export const processPurchase = async (
       .populate({ path: "product", select: "name" })
       .populate("extras.extra");
 
-    if (!purchase || !purchase.product || typeof purchase.product !== "object") {
+    if (
+      !purchase ||
+      !purchase.product ||
+      typeof purchase.product !== "object"
+    ) {
       res
         .status(404)
         .json({ success: false, message: "Compra o producto no encontrado" });
@@ -69,13 +75,15 @@ export const processPurchase = async (
     res.status(200).json({ success: true, sessionUrl: session.url });
   } catch (error) {
     console.error("Error en el procesamiento de la compra:", error);
-    res.status(500).json({ success: false, message: "Error al procesar la compra" });
+    res
+      .status(500)
+      .json({ success: false, message: "Error al procesar la compra" });
   }
 };
 
 export const stripeWebhookHandler = async (
   req: Request,
-  res: Response,
+  res: Response
 ): Promise<void> => {
   const sig = req.headers["stripe-signature"];
 
@@ -87,7 +95,11 @@ export const stripeWebhookHandler = async (
   let event: Stripe.Event;
 
   try {
-    event = stripe.webhooks.constructEvent(req.body, sig, STRIPE_WEBHOOK_SECRET);
+    event = stripe.webhooks.constructEvent(
+      req.body,
+      sig,
+      STRIPE_WEBHOOK_SECRET
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("Stripe webhook signature verification failed:", message);
@@ -100,7 +112,9 @@ export const stripeWebhookHandler = async (
       const session = event.data.object as Stripe.Checkout.Session;
 
       try {
-        const transaction = await StripeTransaction.findOne({ sessionId: session.id });
+        const transaction = await StripeTransaction.findOne({
+          sessionId: session.id,
+        });
         if (transaction) {
           transaction.paymentIntentId = session.payment_intent as string;
           transaction.status = "succeeded";
@@ -151,9 +165,24 @@ export const stripeWebhookHandler = async (
   }
 };
 
+export const getStripeTransactions = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const transactions = await StripeTransaction.find({}).populate("purchase");
+    res.status(200).json({ success: true, data: transactions });
+  } catch (error) {
+    console.error("Error al obtener transacciones:", error);
+    res
+      .status(500)
+      .json({ success: false, message: "Error al obtener transacciones" });
+  }
+};
+
 export const getStripeTransactionsBySessionId = async (
   req: Request,
-  res: Response,
+  res: Response
 ): Promise<void> => {
   try {
     const { sessionId } = req.params;
@@ -161,39 +190,52 @@ export const getStripeTransactionsBySessionId = async (
     res.status(200).json({ success: true, data: transactions });
   } catch (error) {
     console.error("Error al obtener transacciones:", error);
-    res.status(500).json({ success: false, message: "Error al obtener transacciones" });
+    res
+      .status(500)
+      .json({ success: false, message: "Error al obtener transacciones" });
   }
 };
 
 export const getStripeTransactionByPurchaseId = async (
   req: Request,
-  res: Response,
+  res: Response
 ): Promise<void> => {
   try {
     const { purchaseId } = req.params;
-    const transaction = await StripeTransaction.findOne({ purchase: purchaseId });
+    const transaction = await StripeTransaction.findOne({
+      purchase: purchaseId,
+    });
     if (!transaction) {
-      res.status(404).json({ success: false, message: "Transacción no encontrada" });
+      res
+        .status(404)
+        .json({ success: false, message: "Transacción no encontrada" });
       return;
     }
     res.status(200).json({ success: true, data: transaction });
   } catch (error) {
     console.error("Error al obtener la transacción:", error);
-    res.status(500).json({ success: false, message: "Error al obtener la transacción" });
+    res
+      .status(500)
+      .json({ success: false, message: "Error al obtener la transacción" });
   }
 };
 
-export const updateTransaction = async (req: Request, res: Response): Promise<void> => {
+export const updateTransaction = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   try {
     const { id } = req.params;
     const { status } = req.body;
     const transaction = await StripeTransaction.findByIdAndUpdate(
       id,
       { status },
-      { new: true },
+      { new: true }
     );
     if (!transaction) {
-      res.status(404).json({ success: false, message: "Transacción no encontrada" });
+      res
+        .status(404)
+        .json({ success: false, message: "Transacción no encontrada" });
       return;
     }
     res.status(200).json({ success: true, data: transaction });

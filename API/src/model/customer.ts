@@ -48,6 +48,7 @@ const customerSchema = new Schema<User>(
       required: true,
       minlength: 8,
       maxlength: 256,
+      validate: /^(?=.*[A-Z])(?=.*\d)[0-9A-Za-z._$*]{8,}$/,
     },
     phone: {
       areaCode: {
@@ -95,7 +96,7 @@ const customerSchema = new Schema<User>(
     timestamps: true,
     versionKey: false,
     collection: "customers",
-  },
+  }
 );
 
 const Customer = mongoose.model<User>("Customer", customerSchema);
