@@ -106,7 +106,15 @@ export const authenticateUser = async (req: Request, res: Response): Promise<voi
       await session.save();
     }
 
-    res.status(200).json({ message: "Authentication successful", session });
+    res.status(200).json({
+      message: "Authentication successful",
+      session: {
+        _id: session._id,
+        userId: session.userId,
+        token: session.token.node,
+        role: session.role,
+      },
+    });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ message: "Error authenticating user", error: errorMessage });
