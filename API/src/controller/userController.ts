@@ -87,6 +87,7 @@ export const authenticateUser = async (req: Request, res: Response): Promise<voi
           },
           userId: user._id,
           customerId: null,
+          role: user.role,
           ubication: { ipAddress, userAgent, geolocation: "unknown" },
         });
         await session.save();
@@ -99,6 +100,7 @@ export const authenticateUser = async (req: Request, res: Response): Promise<voi
         },
         userId: user._id,
         customerId: null,
+        role: user.role,
         ubication: { ipAddress, userAgent, geolocation: "unknown" },
       });
       await session.save();

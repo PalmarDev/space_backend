@@ -8,6 +8,7 @@ interface Session extends Document {
   };
   userId?: Schema.Types.ObjectId;
   customerId?: Schema.Types.ObjectId;
+  role?: string;
   createdAt: Date;
   updatedAt: Date;
   expiretAt: Date;
@@ -36,6 +37,10 @@ const sessionSchema = new Schema<Session>(
     customerId: {
       type: Schema.Types.ObjectId,
       ref: "Customer",
+      required: false,
+    },
+    role: {
+      type: String,
       required: false,
     },
     createdAt: {
