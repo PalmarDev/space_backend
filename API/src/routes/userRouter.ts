@@ -9,10 +9,11 @@ import {
   updateUser,
 } from "../controller/userController.js";
 import { upload } from "../middleware/multer.js";
+import { verifyToken } from "../middleware/authentication.js";
 
 const userRouter = Router();
 
-userRouter.get("/users", getUsers);
+userRouter.get("/users", verifyToken(["ADMIN"]), getUsers);
 userRouter.post("/users/login", authenticateUser);
 userRouter.post("/users/logout/:id", unauthenticate);
 userRouter.get("/users/:id", getUser);
