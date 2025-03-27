@@ -1,5 +1,3 @@
-import { updatePurchase } from "./purchase";
-import { purchases } from "./../model/purchase";
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Project from "../model/project.js";
@@ -15,7 +13,9 @@ export const getProjects = async (req: Request, res: Response): Promise<void> =>
     const projects = await Project.find()
       .populate("questionnaire")
       .populate("purchase")
-      .populate("team")
+      .populate("team.pm")
+      .populate("team.ds")
+      .populate("team.qa")
       .populate("development")
       .exec();
 
@@ -33,7 +33,9 @@ export const getProjectById = async (req: Request, res: Response): Promise<void>
       .populate("questionnaire.questions.question")
       .populate("purchase")
       .populate("purchase.customer")
-      .populate("team")
+      .populate("team.pm")
+      .populate("team.ds")
+      .populate("team.qa")
       .populate("development")
       .exec();
 
@@ -47,6 +49,7 @@ export const getProjectById = async (req: Request, res: Response): Promise<void>
   }
 };
 
+// Obtener un proyecto por ID de compra
 export const getProjectByPurchaseId = async (
   req: Request,
   res: Response,
@@ -63,7 +66,9 @@ export const getProjectByPurchaseId = async (
       .populate("questionnaire")
       .populate("questionnaire.questions.question")
       .populate("purchase")
-      .populate("team")
+      .populate("team.pm")
+      .populate("team.ds")
+      .populate("team.qa")
       .populate("development")
       .exec();
 
@@ -87,7 +92,7 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
       steps,
       questionnaire,
       purchase,
-      team,
+      team, // ahora es un objeto: { pm, ds, qa }
       development,
       isActive,
     } = req.body;
@@ -109,7 +114,9 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
       .populate("questionnaire")
       .populate("questionnaire.questions.question")
       .populate("purchase")
-      .populate("team")
+      .populate("team.pm")
+      .populate("team.ds")
+      .populate("team.qa")
       .populate("development");
 
     if (!updatedProject) {
@@ -123,23 +130,36 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
   }
 };
 
+// Actualizar únicamente el equipo del proyecto
 export const updateProjectTeam = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params; // id del proyecto a actualizar
-    const { team } = req.body; // arreglo de IDs de trabajadores a agregar
+    const { team } = req.body; // objeto con las propiedades: { pm, ds, qa }
 
-    // Validación para asegurarnos que 'team' es un arreglo
-    if (!Array.isArray(team)) {
-      res.status(400).json({ message: "El campo 'team' debe ser un arreglo de IDs." });
+    // Validación para asegurarnos que 'team' es un objeto
+    if (typeof team !== "object" || Array.isArray(team)) {
+      res
+        .status(400)
+        .json({
+          message: "El campo 'team' debe ser un objeto con las propiedades pm, ds y qa.",
+        });
       return;
     }
 
-    // Se utiliza $addToSet para agregar elementos únicos al array team
+    // Construir el objeto de actualización permitiendo actualizar solo los campos proporcionados
+    const updateFields: Record<string, any> = {};
+    if (team.pm !== undefined) updateFields["team.pm"] = team.pm;
+    if (team.ds !== undefined) updateFields["team.ds"] = team.ds;
+    if (team.qa !== undefined) updateFields["team.qa"] = team.qa;
+
     const updatedProject = await Project.findByIdAndUpdate(
       id,
-      { $addToSet: { team: { $each: team } } },
-      { new: true }, // retorna el documento actualizado
-    );
+      { $set: updateFields },
+      { new: true },
+    )
+      .populate("team.pm")
+      .populate("team.ds")
+      .populate("team.qa");
 
     if (!updatedProject) {
       res.status(404).json({ message: "Proyecto no encontrado" });
@@ -176,6 +196,7 @@ export const deleteProject = async (req: Request, res: Response): Promise<void> 
   }
 };
 
+// Crear proyecto a partir de una compra
 export const createProjectFromPurchase = async (
   req: Request,
   res: Response,
@@ -196,7 +217,7 @@ export const createProjectFromPurchase = async (
       return;
     }
 
-    // 🔹 Verificar si la compra ya tiene un proyecto asociado
+    // Verificar si la compra ya tiene un proyecto asociado
     const existingProject = await Project.findOne({ purchase: purchaseId });
 
     if (existingProject) {
@@ -220,7 +241,6 @@ export const createProjectFromPurchase = async (
       .map((area) => String(area.nameArea).toLowerCase());
 
     let areaPrefix = "";
-
     const hasFrontyard = selectedAreas.includes("frontyard");
     const hasBackyard = selectedAreas.includes("backyard");
 
@@ -235,7 +255,7 @@ export const createProjectFromPurchase = async (
       return;
     }
 
-    // Generar un código numérico único para el proyecto
+    // Generar un código único para el proyecto
     const projectCode = nanoid(6);
     const projectName = `${areaPrefix}-${projectCode}`;
 
@@ -280,7 +300,6 @@ export const createProjectFromPurchase = async (
       questions: [],
       isComplete: false,
     });
-
     await questionnaire.save();
 
     // Definir los pasos del proyecto
@@ -308,7 +327,6 @@ export const createProjectFromPurchase = async (
       purchase: purchase._id,
       isActive: true,
     });
-
     await project.save();
 
     if (project) {
@@ -325,11 +343,13 @@ export const createProjectFromPurchase = async (
       const projectPopulated = await Project.findById(project._id)
         .populate("questionnaire")
         .populate("purchase")
-        .populate("team");
+        .populate("team.pm")
+        .populate("team.ds")
+        .populate("team.qa");
 
       res
         .status(200)
-        .json({ message: "Project created successfully.", projectPopulated });
+        .json({ message: "Project created successfully.", project: projectPopulated });
     }
   } catch (error) {
     console.error("Error creating project:", error);
