@@ -13,7 +13,7 @@ import { verifyToken } from "../middleware/authentication.js";
 
 const userRouter = Router();
 
-userRouter.get("/users", verifyToken(["ADMIN"]), getUsers);
+userRouter.get("/users", getUsers);
 userRouter.post("/users/login", authenticateUser);
 userRouter.post("/users/logout/:id", unauthenticate);
 userRouter.get("/users/:id", getUser);
