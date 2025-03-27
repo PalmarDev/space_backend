@@ -26,6 +26,7 @@ export interface Development extends Document {
     {
       date: Date;
       description: string;
+      files: [Schema.Types.ObjectId];
       userId: Schema.Types.ObjectId;
     },
   ];
@@ -40,14 +41,14 @@ export interface Development extends Document {
     {
       date: Date;
       description: string;
-      files: string[];
+      files: [Schema.Types.ObjectId];
     },
   ];
   projectDelivery: [
     {
       date: Date;
       description: string;
-      files: string[];
+      files: [Schema.Types.ObjectId];
     },
   ];
   description: string;
@@ -116,6 +117,13 @@ const developmentSchema = new Schema<Development>(
           type: String,
           required: false,
         },
+        files: [
+          {
+            type: Schema.Types.ObjectId,
+            ref: "File",
+            required: false,
+          },
+        ],
         userId: {
           type: Schema.Types.ObjectId,
           ref: "User",
@@ -150,10 +158,13 @@ const developmentSchema = new Schema<Development>(
           type: String,
           required: false,
         },
-        files: {
-          type: [String],
-          required: false,
-        },
+        files: [
+          {
+            type: Schema.Types.ObjectId,
+            ref: "File",
+            required: false,
+          },
+        ],
       },
     ],
     projectDelivery: [
@@ -166,10 +177,13 @@ const developmentSchema = new Schema<Development>(
           type: String,
           required: false,
         },
-        files: {
-          type: [String],
-          required: false,
-        },
+        files: [
+          {
+            type: Schema.Types.ObjectId,
+            ref: "File",
+            required: false,
+          },
+        ],
       },
     ],
     description: {

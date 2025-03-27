@@ -19,9 +19,21 @@ customerRouter.post("/customers/logout/:id", asyncHandler(logoutCustomer));
 customerRouter.post("/customers", asyncHandler(createCustomer));
 
 // Rutas protegidas con middleware
-customerRouter.get("/customers", asyncHandler(getCustomers));
-customerRouter.get("/customers/:id", asyncHandler(getCustomer));
-customerRouter.patch("/customers/:id", asyncHandler(updateCustomer));
-customerRouter.delete("/customers/:id", asyncHandler(deleteCustomer));
+customerRouter.get("/customers", verifyToken(["ADMIN"]), asyncHandler(getCustomers));
+customerRouter.get(
+  "/customers/:id",
+  verifyToken(["ADMIN", "CUSTOMER", "QA", "DS", "PM"]),
+  asyncHandler(getCustomer),
+);
+customerRouter.patch(
+  "/customers/:id",
+  verifyToken(["ADMIN", "CUSTOMER"]),
+  asyncHandler(updateCustomer),
+);
+customerRouter.delete(
+  "/customers/:id",
+  verifyToken(["ADMIN"]),
+  asyncHandler(deleteCustomer),
+);
 
 export default customerRouter;

@@ -1,7 +1,9 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import File from "../model/file.js"; // Ruta al modelo File
 import { upload } from "../middleware/upload.js"; // Ruta de configuración multer
+import { uploadDev } from "../middleware/uploadDev.js";
 import Project from "../model/project.js"; // Modelo de Proyecto
+import Development from "../model/development.js";
 import fs from "fs"; // Necesario para eliminar archivos
 
 export const uploadFiles = async (req: Request, res: Response) => {
@@ -75,6 +77,123 @@ export const uploadFiles = async (req: Request, res: Response) => {
       console.error(error);
       uploadedFiles.forEach((file) => fs.unlinkSync(file.path));
       return res.status(500).json({ message: "Error uploading files" });
+    }
+  });
+};
+
+export const updateDevelopmentFiles = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  // Se usa el middleware de multer para procesar la carga
+  upload(req, res, async (err: any) => {
+    if (err) {
+      return res.status(400).json({ message: err.message });
+    }
+
+    // Verifica que se hayan cargado archivos
+    if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
+      return res.status(400).json({ message: "No se han subido archivos" });
+    }
+    const filesUploaded = req.files as Express.Multer.File[];
+
+    // Se espera el id del Development en params y el nombre del campo en body
+    const { id } = req.params;
+    const field = req.body.field; // Debe ser "finalDesign", "dataDs" o "projectDelivery"
+
+    if (!field || !["dataDs", "finalDesign", "projectDelivery"].includes(field)) {
+      // Elimina los archivos subidos si no se especifica un campo válido
+      filesUploaded.forEach((file) => fs.unlinkSync(file.path));
+      return res
+        .status(400)
+        .json({ message: "Campo inválido o ausente para actualizar" });
+    }
+
+    try {
+      const development = await Development.findById(id);
+      if (!development || development.softDelete) {
+        filesUploaded.forEach((file) => fs.unlinkSync(file.path));
+        return res.status(404).json({ message: "Development no encontrado" });
+      }
+
+      // Se obtiene el projectId del development para buscar duplicados
+      const projectId = development.project;
+      // Preparamos la data básica de los archivos subidos
+      const uploadedFilesData = filesUploaded.map((file) => ({
+        path: `/public/uploads/disign/${file.filename}`, // ruta relativa según la configuración
+        filename: file.filename,
+        originalname: file.originalname,
+      }));
+
+      // Verificamos si ya existen archivos con el mismo originalname para ese proyecto
+      const existingFiles = await File.find({
+        project: projectId,
+        originalname: { $in: uploadedFilesData.map((file) => file.originalname) },
+        softDelete: false,
+      });
+      const existingOriginalNames = existingFiles.map((file) => file.originalname);
+
+      // Filtramos para conservar únicamente los nuevos (no duplicados)
+      const newFilesData = uploadedFilesData.filter(
+        (file) => !existingOriginalNames.includes(file.originalname),
+      );
+
+      // Eliminamos del sistema de archivos los duplicados
+      uploadedFilesData
+        .filter((file) => existingOriginalNames.includes(file.originalname))
+        .forEach((file) => {
+          const fileToRemove = filesUploaded.find(
+            (f) => f.originalname === file.originalname,
+          );
+          if (fileToRemove) fs.unlinkSync(fileToRemove.path);
+        });
+
+      if (newFilesData.length === 0) {
+        return res.status(400).json({
+          message: "No hay nuevos archivos para subir. Todos son duplicados.",
+          duplicates: existingOriginalNames,
+        });
+      }
+
+      // Preparamos los archivos para insertar en la base de datos
+      const filesToSave = newFilesData.map((file) => ({
+        path: file.path,
+        filename: file.filename,
+        originalname: file.originalname,
+        category: req.body.category || "",
+        project: projectId,
+        softDelete: false,
+      }));
+
+      const savedFiles = await File.insertMany(filesToSave);
+
+      // Se prepara el subdocumento para actualizar el campo especificado del Development
+      // La estructura es: { date, description, files: [file IDs] }
+      const subDocument = {
+        date: new Date(),
+        description: req.body.description || "",
+        files: savedFiles.map((file) => file._id),
+      };
+
+      // Se añade el subdocumento al array existente en el campo indicado
+      const currentArray = development.get(field) || [];
+      development.set(field, [...currentArray, subDocument]);
+      await development.save();
+
+      return res.status(200).json({
+        message: "Archivos subidos y Development actualizado correctamente",
+        development,
+        uploadedFiles: savedFiles,
+        duplicates: existingOriginalNames,
+      });
+    } catch (error: any) {
+      // En caso de error se eliminan los archivos subidos
+      filesUploaded.forEach((file) => fs.unlinkSync(file.path));
+      return res.status(500).json({
+        message: "Error al actualizar el development con archivos",
+        error: error.message,
+      });
     }
   });
 };

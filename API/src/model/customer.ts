@@ -85,7 +85,7 @@ const customerSchema = new Schema<User>(
     },
     role: {
       type: String,
-      default: "Customer",
+      default: "CUSTOMER",
     },
     softDelete: {
       type: Boolean,
@@ -96,7 +96,7 @@ const customerSchema = new Schema<User>(
     timestamps: true,
     versionKey: false,
     collection: "customers",
-  }
+  },
 );
 
 const Customer = mongoose.model<User>("Customer", customerSchema);
