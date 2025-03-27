@@ -149,7 +149,7 @@ export const getUsers = async (_req: Request, res: Response): Promise<void> => {
 export const getUserByRole = async (req: Request, res: Response): Promise<void> => {
   try {
     const { role } = req.params;
-    const users = await User.find({ role });
+    const users = await User.find({ role }).select("_id name lastname email phone");
     if (!users) {
       res.status(404).json({ message: "Users not found" });
     } else {
