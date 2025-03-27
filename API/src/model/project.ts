@@ -19,7 +19,11 @@ export interface Project extends Document {
   ];
   questionnaire: Schema.Types.ObjectId;
   purchase: Schema.Types.ObjectId;
-  team: [Schema.Types.ObjectId];
+  team: {
+    pm: Schema.Types.ObjectId;
+    ds: Schema.Types.ObjectId;
+    qa: Schema.Types.ObjectId;
+  };
   development: Schema.Types.ObjectId;
   isActive: boolean;
   deletedAt: Date;
@@ -102,12 +106,20 @@ const projectSchema = new Schema<Project>(
       ref: "Purchase",
       required: true,
     },
-    team: [
-      {
+    team: {
+      pm: {
         type: Schema.Types.ObjectId,
         ref: "User",
       },
-    ],
+      ds: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+      },
+      qa: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+      },
+    },
     development: {
       type: Schema.Types.ObjectId,
       ref: "Development",
