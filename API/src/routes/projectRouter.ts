@@ -5,6 +5,7 @@ import {
   getProjectById,
   getProjectByPurchaseId,
   updateProject,
+  updateProjectTeam,
   deleteProject,
 } from "../controller/projectController.js";
 
@@ -39,5 +40,7 @@ projectRouter.patch(
   updateProject,
 ); // Actualizar un proyecto
 projectRouter.delete("/projects/:id", verifyToken(["ADMIN"]), deleteProject); // Eliminar un proyecto (soft delete)
+
+projectRouter.patch("/projects/team/:id", updateProjectTeam);
 
 export default projectRouter;

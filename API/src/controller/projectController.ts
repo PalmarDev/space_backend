@@ -123,6 +123,39 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
   }
 };
 
+export const updateProjectTeam = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params; // id del proyecto a actualizar
+    const { team } = req.body; // arreglo de IDs de trabajadores a agregar
+
+    // Validación para asegurarnos que 'team' es un arreglo
+    if (!Array.isArray(team)) {
+      res.status(400).json({ message: "El campo 'team' debe ser un arreglo de IDs." });
+      return;
+    }
+
+    // Se utiliza $addToSet para agregar elementos únicos al array team
+    const updatedProject = await Project.findByIdAndUpdate(
+      id,
+      { $addToSet: { team: { $each: team } } },
+      { new: true }, // retorna el documento actualizado
+    );
+
+    if (!updatedProject) {
+      res.status(404).json({ message: "Proyecto no encontrado" });
+    } else {
+      res
+        .status(200)
+        .json({ message: "Equipo actualizado correctamente", project: updatedProject });
+    }
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "Error desconocido";
+    res
+      .status(500)
+      .json({ message: "Error al actualizar el equipo", error: errorMessage });
+  }
+};
+
 // Eliminar (soft delete) un proyecto
 export const deleteProject = async (req: Request, res: Response): Promise<void> => {
   try {
