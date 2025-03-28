@@ -108,12 +108,7 @@ export const authenticateUser = async (req: Request, res: Response): Promise<voi
 
     res.status(200).json({
       message: "Authentication successful",
-      session: {
-        _id: session._id,
-        userId: session.userId,
-        token: session.token.node,
-        role: session.role,
-      },
+      session: session,
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
