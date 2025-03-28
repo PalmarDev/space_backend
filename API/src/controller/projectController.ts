@@ -5,6 +5,7 @@ import Questionnaire from "../model/questionnaire.js";
 import Purchase from "../model/purchase.js";
 import Product from "../model/product.js";
 import Extra from "../model/extra.js";
+import User from "../model/user.js";
 import { nanoid } from "nanoid";
 
 // Obtener todos los proyectos
@@ -138,11 +139,9 @@ export const updateProjectTeam = async (req: Request, res: Response): Promise<vo
 
     // Validación para asegurarnos que 'team' es un objeto
     if (typeof team !== "object" || Array.isArray(team)) {
-      res
-        .status(400)
-        .json({
-          message: "El campo 'team' debe ser un objeto con las propiedades pm, ds y qa.",
-        });
+      res.status(400).json({
+        message: "El campo 'team' debe ser un objeto con las propiedades pm, ds y qa.",
+      });
       return;
     }
 
@@ -318,6 +317,11 @@ export const createProjectFromPurchase = async (
       { step: "Final Design", information: [], content: [], isActive: false },
     ];
 
+    const [pm] = await User.aggregate([
+      { $match: { role: "PM" } },
+      { $sample: { size: 1 } },
+    ]);
+
     // Crear el proyecto
     const project = new Project({
       name: projectName,
@@ -325,6 +329,12 @@ export const createProjectFromPurchase = async (
       steps,
       questionnaire: questionnaire._id,
       purchase: purchase._id,
+      team: {
+        pm: pm._id,
+        ds: null,
+        qa: null,
+      },
+      development: null,
       isActive: true,
     });
     await project.save();
