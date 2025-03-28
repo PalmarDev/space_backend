@@ -16,7 +16,6 @@ export const verifyToken = (allowedRoles: string[] = []): RequestHandler => {
     }
 
     const token = authHeader.split(" ")[1];
-    console.log("Token recibido:", token);
 
     try {
       const decoded = jwt.verify(token, publicKey, { algorithms: ["RS256"] }) as {
