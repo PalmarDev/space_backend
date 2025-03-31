@@ -24,7 +24,6 @@ export interface Project extends Document {
     ds: Schema.Types.ObjectId;
     qa: Schema.Types.ObjectId;
   };
-  development: Schema.Types.ObjectId;
   isActive: boolean;
   deletedAt: Date;
   softDelete: boolean;
@@ -119,10 +118,6 @@ const projectSchema = new Schema<Project>(
         type: Schema.Types.ObjectId,
         ref: "User",
       },
-    },
-    development: {
-      type: Schema.Types.ObjectId,
-      ref: "Development",
     },
     isActive: {
       type: Boolean,
