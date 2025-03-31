@@ -6,6 +6,7 @@ import Purchase from "../model/purchase.js";
 import Product from "../model/product.js";
 import Extra from "../model/extra.js";
 import User from "../model/user.js";
+import Development from "../model/development.js";
 import { nanoid } from "nanoid";
 
 // Obtener todos los proyectos
@@ -14,12 +15,18 @@ export const getProjects = async (req: Request, res: Response): Promise<void> =>
     const projects = await Project.find()
       .populate("questionnaire")
       .populate("purchase")
-      .populate("team.pm")
-      .select("_id name lastname email, phone")
-      .populate("team.ds")
-      .select("_id name lastname email, phone")
-      .populate("team.qa")
-      .select("_id name lastname email, phone")
+      .populate({
+        path: "team.pm",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.ds",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.qa",
+        select: "_id name lastname email, phone",
+      })
       .populate("development")
       .exec();
 
@@ -37,12 +44,18 @@ export const getProjectById = async (req: Request, res: Response): Promise<void>
       .populate("questionnaire.questions.question")
       .populate("purchase")
       .populate("purchase.customer")
-      .populate("team.pm")
-      .select("_id name lastname email, phone")
-      .populate("team.ds")
-      .select("_id name lastname email, phone")
-      .populate("team.qa")
-      .select("_id name lastname email, phone")
+      .populate({
+        path: "team.pm",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.ds",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.qa",
+        select: "_id name lastname email, phone",
+      })
       .populate("development")
       .exec();
 
@@ -73,12 +86,18 @@ export const getProjectByPurchaseId = async (
       .populate("questionnaire")
       .populate("questionnaire.questions.question")
       .populate("purchase")
-      .populate("team.pm")
-      .select("_id name lastname email, phone")
-      .populate("team.ds")
-      .select("_id name lastname email, phone")
-      .populate("team.qa")
-      .select("_id name lastname email, phone")
+      .populate({
+        path: "team.pm",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.ds",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.qa",
+        select: "_id name lastname email, phone",
+      })
       .populate("development")
       .exec();
 
@@ -124,12 +143,18 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
       .populate("questionnaire")
       .populate("questionnaire.questions.question")
       .populate("purchase")
-      .populate("team.pm")
-      .select("_id name lastname email, phone")
-      .populate("team.ds")
-      .select("_id name lastname email, phone")
-      .populate("team.qa")
-      .select("_id name lastname email, phone")
+      .populate({
+        path: "team.pm",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.ds",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.qa",
+        select: "_id name lastname email, phone",
+      })
       .populate("development");
 
     if (!updatedProject) {
@@ -168,12 +193,18 @@ export const updateProjectTeam = async (req: Request, res: Response): Promise<vo
       { $set: updateFields },
       { new: true },
     )
-      .populate("team.pm")
-      .select("_id name lastname email, phone")
-      .populate("team.ds")
-      .select("_id name lastname email, phone")
-      .populate("team.qa")
-      .select("_id name lastname email, phone");
+      .populate({
+        path: "team.pm",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.ds",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.qa",
+        select: "_id name lastname email, phone",
+      });
 
     if (!updatedProject) {
       res.status(404).json({ message: "Proyecto no encontrado" });
@@ -354,6 +385,21 @@ export const createProjectFromPurchase = async (
     });
     await project.save();
 
+    const development = new Development({
+      name: projectName, // El nombre de development es el mismo que el del proyecto
+      isActive: true,
+      project: project._id,
+      revision: [],
+      deliveryDate: [],
+      dataPm: [],
+      dataDs: [],
+      dataQa: [],
+      finalDesign: [],
+      projectDelivery: [],
+      description: "",
+    });
+    await development.save();
+
     if (project) {
       const updatePurchase = await Purchase.findByIdAndUpdate(
         purchaseId,
@@ -368,12 +414,18 @@ export const createProjectFromPurchase = async (
       const projectPopulated = await Project.findById(project._id)
         .populate("questionnaire")
         .populate("purchase")
-        .populate("team.pm")
-        .select("_id name lastname email, phone")
-        .populate("team.ds")
-        .select("_id name lastname email, phone")
-        .populate("team.qa")
-        .select("_id name lastname email, phone");
+        .populate({
+          path: "team.pm",
+          select: "_id name lastname email, phone",
+        })
+        .populate({
+          path: "team.ds",
+          select: "_id name lastname email, phone",
+        })
+        .populate({
+          path: "team.qa",
+          select: "_id name lastname email, phone",
+        });
 
       res
         .status(200)
