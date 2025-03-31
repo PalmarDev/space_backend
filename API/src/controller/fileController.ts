@@ -33,6 +33,7 @@ export const uploadFiles = async (req: Request, res: Response) => {
       // Verificar archivos duplicados por nombre original
       const existingFiles = await File.find({
         project: projectId,
+        category: req.body.category,
         originalname: { $in: uploadedFiles.map((file) => file.originalname) },
         softDelete: false,
       });
