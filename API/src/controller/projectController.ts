@@ -15,8 +15,11 @@ export const getProjects = async (req: Request, res: Response): Promise<void> =>
       .populate("questionnaire")
       .populate("purchase")
       .populate("team.pm")
+      .select("_id name lastname email, phone")
       .populate("team.ds")
+      .select("_id name lastname email, phone")
       .populate("team.qa")
+      .select("_id name lastname email, phone")
       .populate("development")
       .exec();
 
@@ -35,8 +38,11 @@ export const getProjectById = async (req: Request, res: Response): Promise<void>
       .populate("purchase")
       .populate("purchase.customer")
       .populate("team.pm")
+      .select("_id name lastname email, phone")
       .populate("team.ds")
+      .select("_id name lastname email, phone")
       .populate("team.qa")
+      .select("_id name lastname email, phone")
       .populate("development")
       .exec();
 
@@ -68,8 +74,11 @@ export const getProjectByPurchaseId = async (
       .populate("questionnaire.questions.question")
       .populate("purchase")
       .populate("team.pm")
+      .select("_id name lastname email, phone")
       .populate("team.ds")
+      .select("_id name lastname email, phone")
       .populate("team.qa")
+      .select("_id name lastname email, phone")
       .populate("development")
       .exec();
 
@@ -116,8 +125,11 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
       .populate("questionnaire.questions.question")
       .populate("purchase")
       .populate("team.pm")
+      .select("_id name lastname email, phone")
       .populate("team.ds")
+      .select("_id name lastname email, phone")
       .populate("team.qa")
+      .select("_id name lastname email, phone")
       .populate("development");
 
     if (!updatedProject) {
@@ -157,8 +169,11 @@ export const updateProjectTeam = async (req: Request, res: Response): Promise<vo
       { new: true },
     )
       .populate("team.pm")
+      .select("_id name lastname email, phone")
       .populate("team.ds")
-      .populate("team.qa");
+      .select("_id name lastname email, phone")
+      .populate("team.qa")
+      .select("_id name lastname email, phone");
 
     if (!updatedProject) {
       res.status(404).json({ message: "Proyecto no encontrado" });
@@ -354,8 +369,11 @@ export const createProjectFromPurchase = async (
         .populate("questionnaire")
         .populate("purchase")
         .populate("team.pm")
+        .select("_id name lastname email, phone")
         .populate("team.ds")
-        .populate("team.qa");
+        .select("_id name lastname email, phone")
+        .populate("team.qa")
+        .select("_id name lastname email, phone");
 
       res
         .status(200)
