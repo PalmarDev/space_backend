@@ -11,10 +11,10 @@ import { verifyToken } from "../middleware/authentication.js";
 const router = Router();
 
 // Rutas para el recurso Development
-router.get("/", verifyToken(["ADMIN", "PM"]), getDevelopments);
-router.get("/:id", verifyToken(["ADMIN", "PM"]), getDevelopmentById);
-router.post("/", verifyToken(["ADMIN", "PM"]), createDevelopment);
-router.patch("/:id", verifyToken(["ADMIN"]), updateDevelopment);
-router.delete("/:id", verifyToken(["ADMIN"]), deleteDevelopment);
+router.get("/developments", getDevelopments);
+router.get("/developments/:id", getDevelopmentById);
+router.post("/developments", createDevelopment);
+router.patch("/developments/:id", updateDevelopment);
+router.delete("/developments/:id", deleteDevelopment);
 
 export default router;
