@@ -27,7 +27,6 @@ export const getProjects = async (req: Request, res: Response): Promise<void> =>
         path: "team.qa",
         select: "_id name lastname email, phone",
       })
-      .populate("development")
       .exec();
 
     res.status(200).json(projects);
@@ -56,7 +55,6 @@ export const getProjectById = async (req: Request, res: Response): Promise<void>
         path: "team.qa",
         select: "_id name lastname email, phone",
       })
-      .populate("development")
       .exec();
 
     if (!populatedProject) {
@@ -98,7 +96,6 @@ export const getProjectByPurchaseId = async (
         path: "team.qa",
         select: "_id name lastname email, phone",
       })
-      .populate("development")
       .exec();
 
     if (!project) {
@@ -154,8 +151,7 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
       .populate({
         path: "team.qa",
         select: "_id name lastname email, phone",
-      })
-      .populate("development");
+      });
 
     if (!updatedProject) {
       res.status(404).json({ message: "Proyecto no encontrado" });
