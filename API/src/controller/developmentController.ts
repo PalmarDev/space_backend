@@ -77,10 +77,10 @@ export const updateDevelopmentByProjectId = async (
   res: Response,
 ): Promise<void> => {
   try {
-    const { projectId } = req.params;
+    const { id } = req.params;
 
     // Buscar el proyecto por su ID
-    const project = await Project.findById(projectId);
+    const project = await Project.findById(id);
     if (!project) {
       res.status(404).json({ message: "Proyecto no encontrado" });
       return;
@@ -92,11 +92,9 @@ export const updateDevelopmentByProjectId = async (
         (item: any) => String(item.userId) === String(project.team.pm),
       );
       if (!isValidPm) {
-        res
-          .status(400)
-          .json({
-            message: "El usuario en dataPm no coincide con el PM asignado al proyecto",
-          });
+        res.status(400).json({
+          message: "El usuario en dataPm no coincide con el PM asignado al proyecto",
+        });
         return;
       }
     }
@@ -107,11 +105,9 @@ export const updateDevelopmentByProjectId = async (
         (item: any) => String(item.userId) === String(project.team.ds),
       );
       if (!isValidDs) {
-        res
-          .status(400)
-          .json({
-            message: "El usuario en dataDs no coincide con el DS asignado al proyecto",
-          });
+        res.status(400).json({
+          message: "El usuario en dataDs no coincide con el DS asignado al proyecto",
+        });
         return;
       }
     }
@@ -122,18 +118,16 @@ export const updateDevelopmentByProjectId = async (
         (item: any) => String(item.userId) === String(project.team.qa),
       );
       if (!isValidQa) {
-        res
-          .status(400)
-          .json({
-            message: "El usuario en dataQa no coincide con el QA asignado al proyecto",
-          });
+        res.status(400).json({
+          message: "El usuario en dataQa no coincide con el QA asignado al proyecto",
+        });
         return;
       }
     }
 
     // Actualizar el desarrollo. Nota: se utiliza el campo "project" para buscar el desarrollo relacionado
     const updatedDevelopment = await Development.findOneAndUpdate(
-      { project: projectId },
+      { project: id },
       req.body,
       {
         new: true,
