@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   getDevelopments,
   getDevelopmentById,
+  getDevelopmentByProjectId,
   createDevelopment,
   updateDevelopment,
   deleteDevelopment,
@@ -13,6 +14,7 @@ const router = Router();
 // Rutas para el recurso Development
 router.get("/developments", getDevelopments);
 router.get("/developments/:id", getDevelopmentById);
+router.get("/developments/project/:id", getDevelopmentByProjectId);
 router.post("/developments", createDevelopment);
 router.patch("/developments/:id", updateDevelopment);
 router.delete("/developments/:id", deleteDevelopment);

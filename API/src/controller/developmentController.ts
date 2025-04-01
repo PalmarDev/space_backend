@@ -26,6 +26,23 @@ export const getDevelopmentById = async (req: Request, res: Response): Promise<v
   }
 };
 
+export const getDevelopmentByProjectId = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const { projectId } = req.params;
+    const development = await Development.findOne({ projectId });
+    if (!development || development.softDelete) {
+      res.status(404).json({ message: "Development not found" });
+      return;
+    }
+    res.status(200).json({ message: "Development found", development });
+  } catch (error) {
+    res.status(500).json({ message: "Error al obtener el desarrollo", error });
+  }
+};
+
 // Crear un nuevo desarrollo
 export const createDevelopment = async (req: Request, res: Response): Promise<void> => {
   try {
