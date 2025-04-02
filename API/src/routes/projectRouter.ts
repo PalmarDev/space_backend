@@ -4,6 +4,7 @@ import {
   getProjects,
   getProjectById,
   getProjectByPurchaseId,
+  getProjectByTeam,
   updateProject,
   updateProjectTeam,
   deleteProject,
@@ -33,6 +34,8 @@ projectRouter.get(
   verifyToken(["ADMIN", "QA", "DS", "PM", "CUSTOMER"]),
   getProjectByPurchaseId,
 );
+
+projectRouter.get("/projects/team/:pm/:ds/:qa", getProjectByTeam);
 
 projectRouter.patch(
   "/projects/:id",

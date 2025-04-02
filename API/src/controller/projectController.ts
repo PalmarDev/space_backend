@@ -109,6 +109,46 @@ export const getProjectByPurchaseId = async (
   }
 };
 
+export const getProjectByTeam = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { pm, ds, qa } = req.params;
+
+    if (!pm || !ds || !qa) {
+      res
+        .status(400)
+        .json({ message: "Los IDs de los miembros del equipo son requeridos" });
+      return;
+    }
+
+    const project = await Project.findOne({ team: { pm, ds, qa } })
+      .populate("questionnaire")
+      .populate("questionnaire.questions.question")
+      .populate("purchase")
+      .populate({
+        path: "team.pm",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.ds",
+        select: "_id name lastname email, phone",
+      })
+      .populate({
+        path: "team.qa",
+        select: "_id name lastname email, phone",
+      })
+      .exec();
+
+    if (!project) {
+      res.status(404).json({ message: "Proyecto no encontrado" });
+      return;
+    }
+
+    res.status(200).json({ message: "Project found", project });
+  } catch (error) {
+    res.status(500).json({ message: "Error al obtener el proyecto", error });
+  }
+};
+
 // Actualizar un proyecto
 export const updateProject = async (req: Request, res: Response): Promise<void> => {
   try {
