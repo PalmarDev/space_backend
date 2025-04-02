@@ -113,17 +113,22 @@ export const getProjectByTeam = async (req: Request, res: Response): Promise<voi
   try {
     const { pm, ds, qa } = req.params;
 
+    // Convertir el string "null" a null y definir variables con el tipo union string | null
+    const pmParam: string | null = pm === "null" ? null : pm;
+    const dsParam: string | null = ds === "null" ? null : ds;
+    const qaParam: string | null = qa === "null" ? null : qa;
+
     // Verificar que se proporcione al menos un id
-    if (!pm && !ds && !qa) {
+    if (!pmParam && !dsParam && !qaParam) {
       res.status(400).json({ message: "Se requiere al menos un ID de usuario" });
       return;
     }
 
     // Construir el query con $or para buscar por cualquiera de los ids
     const query: any = { $or: [] };
-    if (pm) query.$or.push({ "team.pm": pm });
-    if (ds) query.$or.push({ "team.ds": ds });
-    if (qa) query.$or.push({ "team.qa": qa });
+    if (pmParam) query.$or.push({ "team.pm": pmParam });
+    if (dsParam) query.$or.push({ "team.ds": dsParam });
+    if (qaParam) query.$or.push({ "team.qa": qaParam });
 
     // Buscar todos los proyectos que coincidan
     const projects = await Project.find(query)
