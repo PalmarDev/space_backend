@@ -113,39 +113,45 @@ export const getProjectByTeam = async (req: Request, res: Response): Promise<voi
   try {
     const { pm, ds, qa } = req.params;
 
-    if (!pm || !ds || !qa) {
-      res
-        .status(400)
-        .json({ message: "Los IDs de los miembros del equipo son requeridos" });
+    // Verificar que se proporcione al menos un id
+    if (!pm && !ds && !qa) {
+      res.status(400).json({ message: "Se requiere al menos un ID de usuario" });
       return;
     }
 
-    const project = await Project.findOne({ team: { pm, ds, qa } })
+    // Construir el query con $or para buscar por cualquiera de los ids
+    const query: any = { $or: [] };
+    if (pm) query.$or.push({ "team.pm": pm });
+    if (ds) query.$or.push({ "team.ds": ds });
+    if (qa) query.$or.push({ "team.qa": qa });
+
+    // Buscar todos los proyectos que coincidan
+    const projects = await Project.find(query)
       .populate("questionnaire")
       .populate("questionnaire.questions.question")
       .populate("purchase")
       .populate({
         path: "team.pm",
-        select: "_id name lastname email, phone",
+        select: "_id name lastname email phone",
       })
       .populate({
         path: "team.ds",
-        select: "_id name lastname email, phone",
+        select: "_id name lastname email phone",
       })
       .populate({
         path: "team.qa",
-        select: "_id name lastname email, phone",
+        select: "_id name lastname email phone",
       })
       .exec();
 
-    if (!project) {
-      res.status(404).json({ message: "Proyecto no encontrado" });
+    if (!projects || projects.length === 0) {
+      res.status(404).json({ message: "No se encontraron proyectos" });
       return;
     }
 
-    res.status(200).json({ message: "Project found", project });
+    res.status(200).json({ message: "Proyectos encontrados", projects });
   } catch (error) {
-    res.status(500).json({ message: "Error al obtener el proyecto", error });
+    res.status(500).json({ message: "Error al obtener proyectos", error });
   }
 };
 
