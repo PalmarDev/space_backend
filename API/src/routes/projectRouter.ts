@@ -35,7 +35,7 @@ projectRouter.get(
   getProjectByPurchaseId,
 );
 
-projectRouter.get("/projects/team/:pm/:ds/:qa", getProjectByTeam);
+projectRouter.get("/projects/members/:pm/:ds/:qa", getProjectByTeam);
 
 projectRouter.patch(
   "/projects/:id",
