@@ -101,7 +101,8 @@ export const updateDevelopmentFiles = async (
 
     // Se espera el id del Development en params y el nombre del campo en body
     const { id } = req.params;
-    const field = req.body.field; // Debe ser "finalDesign", "dataDs" o "projectDelivery"
+    // Forzamos el type assertion para que TypeScript sepa que field es uno de los valores permitidos.
+    const field = req.body.field as "dataDs" | "finalDesign" | "projectDelivery";
 
     if (!field || !["dataDs", "finalDesign", "projectDelivery"].includes(field)) {
       // Elimina los archivos subidos si no se especifica un campo válido
@@ -169,29 +170,17 @@ export const updateDevelopmentFiles = async (
 
       const savedFiles = await File.insertMany(filesToSave);
 
-      // Actualizamos el campo del Development
-      // Obtenemos el array actual del campo
-      const currentArray = development.get(field) || [];
+      // Actualizamos directamente el primer subdocumento del campo
+      // Usamos un type assertion para tratar development[field] como un arreglo.
+      const currentArray = (development[field] as any[]) || [];
 
-      if (currentArray.length > 0) {
-        // Si ya existe un subdocumento, actualizamos el primero
-        // Se insertan los nuevos archivos al inicio del array de archivos existentes
-        const updatedFiles = [
-          ...savedFiles.map((file) => file._id),
-          ...(currentArray[0].files || []),
-        ];
-        currentArray[0].date = new Date();
-        currentArray[0].files = updatedFiles;
-        development.set(field, currentArray);
-      } else {
-        // Si no existe ningún subdocumento, creamos uno nuevo
-        const subDocument = {
-          date: new Date(),
-          description: req.body.description || "",
-          files: savedFiles.map((file) => file._id),
-        };
-        development.set(field, [subDocument]);
-      }
+      currentArray.length > 0;
+      // Actualizamos el primer subdocumento
+      const subDoc = currentArray[0];
+      subDoc.date = new Date();
+      // Concatenamos los nuevos IDs al inicio del array de archivos ya existentes
+      subDoc.files = [...savedFiles.map((file) => file._id), ...subDoc.files];
+
       await development.save();
 
       return res.status(200).json({
