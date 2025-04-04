@@ -88,7 +88,7 @@ export const updateDevelopmentFiles = async (
   next: NextFunction,
 ) => {
   // Se usa el middleware de multer para procesar la carga
-  upload(req, res, async (err: any) => {
+  uploadDev(req, res, async (err: any) => {
     if (err) {
       return res.status(400).json({ message: err.message });
     }
