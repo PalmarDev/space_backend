@@ -177,9 +177,9 @@ export const updateDevelopmentFiles = async (
         files: savedFiles.map((file) => file._id),
       };
 
-      // Se añade el subdocumento al array existente en el campo indicado
+      // Se añade el subdocumento al principio del array existente en el campo indicado
       const currentArray = development.get(field) || [];
-      development.set(field, [...currentArray, subDocument]);
+      development.set(field, [subDocument, ...currentArray]);
       await development.save();
 
       return res.status(200).json({
