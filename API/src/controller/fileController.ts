@@ -169,17 +169,29 @@ export const updateDevelopmentFiles = async (
 
       const savedFiles = await File.insertMany(filesToSave);
 
-      // Se prepara el subdocumento para actualizar el campo especificado del Development
-      // La estructura es: { date, description, files: [file IDs] }
-      const subDocument = {
-        date: new Date(),
-        description: req.body.description || "",
-        files: savedFiles.map((file) => file._id),
-      };
-
-      // Se añade el subdocumento al principio del array existente en el campo indicado
+      // Actualizamos el campo del Development
+      // Obtenemos el array actual del campo
       const currentArray = development.get(field) || [];
-      development.set(field, [subDocument, ...currentArray]);
+
+      if (currentArray.length > 0) {
+        // Si ya existe un subdocumento, actualizamos el primero
+        // Se insertan los nuevos archivos al inicio del array de archivos existentes
+        const updatedFiles = [
+          ...savedFiles.map((file) => file._id),
+          ...(currentArray[0].files || []),
+        ];
+        currentArray[0].date = new Date();
+        currentArray[0].files = updatedFiles;
+        development.set(field, currentArray);
+      } else {
+        // Si no existe ningún subdocumento, creamos uno nuevo
+        const subDocument = {
+          date: new Date(),
+          description: req.body.description || "",
+          files: savedFiles.map((file) => file._id),
+        };
+        development.set(field, [subDocument]);
+      }
       await development.save();
 
       return res.status(200).json({
