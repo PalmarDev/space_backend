@@ -5,6 +5,7 @@ import { uploadDev } from "../middleware/uploadDev.js";
 import Project from "../model/project.js"; // Modelo de Proyecto
 import Development from "../model/development.js";
 import fs from "fs"; // Necesario para eliminar archivos
+import mongoose, { Schema } from "mongoose";
 
 export const uploadFiles = async (req: Request, res: Response) => {
   upload(req, res, async (err: Error | any) => {
@@ -87,25 +88,20 @@ export const updateDevelopmentFiles = async (
   res: Response,
   next: NextFunction,
 ) => {
-  // Se usa el middleware de multer para procesar la carga
   uploadDev(req, res, async (err: any) => {
     if (err) {
       return res.status(400).json({ message: err.message });
     }
 
-    // Verifica que se hayan cargado archivos
     if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
       return res.status(400).json({ message: "No se han subido archivos" });
     }
     const filesUploaded = req.files as Express.Multer.File[];
 
-    // Se espera el id del Development en params y el nombre del campo en body
     const { id } = req.params;
-    // Forzamos el type assertion para que TypeScript sepa que field es uno de los valores permitidos.
     const field = req.body.field as "dataDs" | "finalDesign" | "projectDelivery";
 
     if (!field || !["dataDs", "finalDesign", "projectDelivery"].includes(field)) {
-      // Elimina los archivos subidos si no se especifica un campo válido
       filesUploaded.forEach((file) => fs.unlinkSync(file.path));
       return res
         .status(400)
@@ -119,16 +115,13 @@ export const updateDevelopmentFiles = async (
         return res.status(404).json({ message: "Development no encontrado" });
       }
 
-      // Se obtiene el projectId del development para buscar duplicados
       const projectId = development.project;
-      // Preparamos la data básica de los archivos subidos
       const uploadedFilesData = filesUploaded.map((file) => ({
-        path: `/public/uploads/design/${file.filename}`, // ruta relativa según la configuración
+        path: `/public/uploads/design/${file.filename}`,
         filename: file.filename,
         originalname: file.originalname,
       }));
 
-      // Verificamos si ya existen archivos con el mismo originalname para ese proyecto
       const existingFiles = await File.find({
         project: projectId,
         originalname: { $in: uploadedFilesData.map((file) => file.originalname) },
@@ -136,12 +129,10 @@ export const updateDevelopmentFiles = async (
       });
       const existingOriginalNames = existingFiles.map((file) => file.originalname);
 
-      // Filtramos para conservar únicamente los nuevos (no duplicados)
       const newFilesData = uploadedFilesData.filter(
         (file) => !existingOriginalNames.includes(file.originalname),
       );
 
-      // Eliminamos del sistema de archivos los duplicados
       uploadedFilesData
         .filter((file) => existingOriginalNames.includes(file.originalname))
         .forEach((file) => {
@@ -158,7 +149,6 @@ export const updateDevelopmentFiles = async (
         });
       }
 
-      // Preparamos los archivos para insertar en la base de datos
       const filesToSave = newFilesData.map((file) => ({
         path: file.path,
         filename: file.filename,
@@ -170,17 +160,49 @@ export const updateDevelopmentFiles = async (
 
       const savedFiles = await File.insertMany(filesToSave);
 
-      // Actualizamos directamente el primer subdocumento del campo
-      // Usamos un type assertion para tratar development[field] como un arreglo.
-      const currentArray = (development[field] as any[]) || [];
+      // Actualizamos solo la propiedad "files" del primer subdocumento del campo sin modificar otras propiedades.
+      const subDocs =
+        (development[field] as Array<{
+          date: Date;
+          description: string;
+          files: mongoose.Types.ObjectId[];
+          userId?: mongoose.Types.ObjectId;
+        }>) || [];
 
-      if (currentArray.length > 0) {
-        // Actualizamos el primer subdocumento
-        const subDoc = currentArray[0];
-        subDoc.date = new Date();
-        // Concatenamos los nuevos IDs al inicio del array de archivos ya existentes
-        subDoc.files = [...savedFiles.map((file) => file._id), ...subDoc.files];
+      if (subDocs.length > 0) {
+        // Extraemos los nuevos IDs y los existentes forzando el tipo correcto.
+        const newFileIds: mongoose.Types.ObjectId[] = savedFiles.map(
+          (file: any) => file._id,
+        );
+        const existingFileIds: mongoose.Types.ObjectId[] = subDocs[0]
+          .files as mongoose.Types.ObjectId[];
+        subDocs[0].files = [...newFileIds, ...existingFileIds];
+      } else {
+        if (field === "dataDs") {
+          if (!req.body.userId) {
+            filesUploaded.forEach((file) => fs.unlinkSync(file.path));
+            return res.status(400).json({ message: "Falta el userId para dataDs" });
+          }
+          development[field] = [
+            {
+              date: new Date(),
+              description: req.body.description || "",
+              files: savedFiles.map((file: any) => file._id) as mongoose.Types.ObjectId[],
+              userId: req.body.userId,
+            },
+          ];
+        } else {
+          development[field] = [
+            {
+              date: new Date(),
+              description: req.body.description || "",
+              files: savedFiles.map((file: any) => file._id) as mongoose.Types.ObjectId[],
+              userId: req.body.userId,
+            },
+          ];
+        }
       }
+
       await development.save();
 
       return res.status(200).json({
@@ -190,7 +212,6 @@ export const updateDevelopmentFiles = async (
         duplicates: existingOriginalNames,
       });
     } catch (error: any) {
-      // En caso de error se eliminan los archivos subidos
       filesUploaded.forEach((file) => fs.unlinkSync(file.path));
       return res.status(500).json({
         message: "Error al actualizar el development con archivos",

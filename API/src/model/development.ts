@@ -1,59 +1,45 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface Development extends Document {
-  _id: Schema.Types.ObjectId;
+  _id: mongoose.Types.ObjectId;
   name: string;
-  revision: [
-    {
-      date: Date;
-      description: string;
-    },
-  ];
-  deliveryDate: [
-    {
-      date: Date;
-      description: string;
-    },
-  ];
-  dataPm: [
-    {
-      date: Date;
-      description: string;
-      userId: Schema.Types.ObjectId;
-    },
-  ];
-  dataDs: [
-    {
-      date: Date;
-      description: string;
-      files: [Schema.Types.ObjectId];
-      userId: Schema.Types.ObjectId;
-    },
-  ];
-  dataQa: [
-    {
-      date: Date;
-      description: string;
-      userId: Schema.Types.ObjectId;
-    },
-  ];
-  finalDesign: [
-    {
-      date: Date;
-      description: string;
-      files: [Schema.Types.ObjectId];
-    },
-  ];
-  projectDelivery: [
-    {
-      date: Date;
-      description: string;
-      files: [Schema.Types.ObjectId];
-    },
-  ];
+  revision: Array<{
+    date: Date;
+    description: string;
+  }>;
+  deliveryDate: Array<{
+    date: Date;
+    description: string;
+  }>;
+  dataPm: Array<{
+    date: Date;
+    description: string;
+    userId: mongoose.Types.ObjectId;
+  }>;
+  dataDs: Array<{
+    date: Date;
+    description: string;
+    files: mongoose.Types.ObjectId[]; // Cambiado de tuple a arreglo variable
+    userId: mongoose.Types.ObjectId;
+  }>;
+  dataQa: Array<{
+    date: Date;
+    description: string;
+    userId: mongoose.Types.ObjectId;
+  }>;
+  finalDesign: Array<{
+    date: Date;
+    description: string;
+    files: mongoose.Types.ObjectId[];
+  }>;
+  projectDelivery: Array<{
+    date: Date;
+    description: string;
+    files: mongoose.Types.ObjectId[];
+  }>;
   description: string;
   isActive: boolean;
-  project: Schema.Types.ObjectId;
+  project: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date;
@@ -62,150 +48,72 @@ export interface Development extends Document {
 
 const developmentSchema = new Schema<Development>(
   {
-    name: {
-      type: String,
-      required: true,
-    },
+    name: { type: String, required: true },
     revision: [
       {
-        date: {
-          type: Date,
-          required: false,
-        },
-        description: {
-          type: String,
-          required: false,
-        },
+        date: { type: Date },
+        description: { type: String },
       },
     ],
     deliveryDate: [
       {
-        date: {
-          type: Date,
-          required: false,
-        },
-        description: {
-          type: String,
-          required: false,
-        },
+        date: { type: Date },
+        description: { type: String },
       },
     ],
     dataPm: [
       {
-        date: {
-          type: Date,
-          required: false,
-        },
-        description: {
-          type: String,
-          required: false,
-        },
-        userId: {
-          type: Schema.Types.ObjectId,
-          ref: "User",
-          required: false,
-        },
+        date: { type: Date },
+        description: { type: String },
+        userId: { type: Schema.Types.ObjectId, ref: "User" },
       },
     ],
     dataDs: [
       {
-        date: {
-          type: Date,
-          required: false,
+        date: { type: Date },
+        description: { type: String },
+        files: {
+          type: [Schema.Types.ObjectId],
+          ref: "File",
+          default: [],
         },
-        description: {
-          type: String,
-          required: false,
-        },
-        files: [
-          {
-            type: Schema.Types.ObjectId,
-            ref: "File",
-            required: false,
-          },
-        ],
-        userId: {
-          type: Schema.Types.ObjectId,
-          ref: "User",
-          required: false,
-        },
+        userId: { type: Schema.Types.ObjectId, ref: "User" },
       },
     ],
     dataQa: [
       {
-        date: {
-          type: Date,
-          required: false,
-        },
-        description: {
-          type: String,
-          required: false,
-        },
-        userId: {
-          type: Schema.Types.ObjectId,
-          ref: "User",
-          required: false,
-        },
+        date: { type: Date },
+        description: { type: String },
+        userId: { type: Schema.Types.ObjectId, ref: "User" },
       },
     ],
     finalDesign: [
       {
-        date: {
-          type: Date,
-          required: false,
+        date: { type: Date },
+        description: { type: String },
+        files: {
+          type: [Schema.Types.ObjectId],
+          ref: "File",
+          default: [],
         },
-        description: {
-          type: String,
-          required: false,
-        },
-        files: [
-          {
-            type: Schema.Types.ObjectId,
-            ref: "File",
-            required: false,
-          },
-        ],
       },
     ],
     projectDelivery: [
       {
-        date: {
-          type: Date,
-          required: false,
+        date: { type: Date },
+        description: { type: String },
+        files: {
+          type: [Schema.Types.ObjectId],
+          ref: "File",
+          default: [],
         },
-        description: {
-          type: String,
-          required: false,
-        },
-        files: [
-          {
-            type: Schema.Types.ObjectId,
-            ref: "File",
-            required: false,
-          },
-        ],
       },
     ],
-    description: {
-      type: String,
-      required: false,
-    },
-    isActive: {
-      type: Boolean,
-      required: false,
-    },
-    project: {
-      type: Schema.Types.ObjectId,
-      ref: "Project",
-      required: true,
-    },
-    deletedAt: {
-      type: Date,
-    },
-    softDelete: {
-      type: Boolean,
-      default: false,
-    },
+    description: { type: String },
+    isActive: { type: Boolean },
+    project: { type: Schema.Types.ObjectId, ref: "Project", required: true },
+    deletedAt: { type: Date },
+    softDelete: { type: Boolean, default: false },
   },
   {
     timestamps: true,
