@@ -10,7 +10,7 @@ const __dirname = path.dirname(__filename);
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadPath = path.join(__dirname, "../public/uploads/disign/");
+    const uploadPath = path.join(__dirname, "../public/uploads/design/");
     fs.mkdirSync(uploadPath, { recursive: true });
     cb(null, uploadPath);
   },
