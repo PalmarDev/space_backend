@@ -177,7 +177,6 @@ export const updateDevelopmentFiles = async (
       currentArray.length > 0;
       // Actualizamos el primer subdocumento
       const subDoc = currentArray[0];
-      subDoc.date = new Date();
       // Concatenamos los nuevos IDs al inicio del array de archivos ya existentes
       subDoc.files = [...savedFiles.map((file) => file._id), ...subDoc.files];
 
