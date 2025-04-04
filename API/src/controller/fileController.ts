@@ -122,7 +122,7 @@ export const updateDevelopmentFiles = async (
       const projectId = development.project;
       // Preparamos la data básica de los archivos subidos
       const uploadedFilesData = filesUploaded.map((file) => ({
-        path: `/public/uploads/disign/${file.filename}`, // ruta relativa según la configuración
+        path: `/public/uploads/design/${file.filename}`, // ruta relativa según la configuración
         filename: file.filename,
         originalname: file.originalname,
       }));
