@@ -174,12 +174,13 @@ export const updateDevelopmentFiles = async (
       // Usamos un type assertion para tratar development[field] como un arreglo.
       const currentArray = (development[field] as any[]) || [];
 
-      currentArray.length > 0;
-      // Actualizamos el primer subdocumento
-      const subDoc = currentArray[0];
-      // Concatenamos los nuevos IDs al inicio del array de archivos ya existentes
-      subDoc.files = [...savedFiles.map((file) => file._id), ...subDoc.files];
-
+      if (currentArray.length > 0) {
+        // Actualizamos el primer subdocumento
+        const subDoc = currentArray[0];
+        subDoc.date = new Date();
+        // Concatenamos los nuevos IDs al inicio del array de archivos ya existentes
+        subDoc.files = [...savedFiles.map((file) => file._id), ...subDoc.files];
+      }
       await development.save();
 
       return res.status(200).json({
