@@ -125,19 +125,50 @@ export const updateDevelopmentByProjectId = async (
       }
     }
 
-    // Actualizar el desarrollo. Nota: se utiliza el campo "project" para buscar el desarrollo relacionado
-    const updatedDevelopment = await Development.findOneAndUpdate(
-      { project: id },
-      req.body,
-      {
-        new: true,
-      },
-    );
-    if (!updatedDevelopment) {
+    // Buscar el desarrollo relacionado con el proyecto
+    const development = await Development.findOne({ project: id });
+    if (!development) {
       res.status(404).json({ message: "Desarrollo no encontrado" });
       return;
     }
-    res.status(200).json(updatedDevelopment);
+
+    // Definir los campos que son arreglos y que se deben fusionar (concatenar)
+    const arrayFields = [
+      "dataPm",
+      "dataDs",
+      "dataQa",
+      "revision",
+      "deliveryDate",
+      "finalDesign",
+      "projectDelivery",
+    ];
+
+    // Para poder indexar de forma dinámica el documento, lo convertimos a 'any'
+    const dev = development as any;
+
+    // Iteramos sobre las propiedades enviadas en req.body
+    for (const key in req.body) {
+      if (req.body.hasOwnProperty(key)) {
+        // Si el campo es uno de los que queremos fusionar (y son arreglos)
+        if (arrayFields.includes(key)) {
+          if (Array.isArray(dev[key]) && Array.isArray(req.body[key])) {
+            // Concatenamos: se preserva el arreglo actual y se agregan los nuevos datos
+            dev[key] = [...dev[key], ...req.body[key]];
+          } else {
+            // Si no es un arreglo o no existe, se asigna directamente
+            dev[key] = req.body[key];
+          }
+        } else {
+          // Para los campos que no son arreglos, si el valor existe en el body, se actualiza
+          if (req.body[key] !== undefined) {
+            dev[key] = req.body[key];
+          }
+        }
+      }
+    }
+
+    await development.save();
+    res.status(200).json(development);
   } catch (error) {
     res.status(500).json({ message: "Error al actualizar el desarrollo", error });
   }
