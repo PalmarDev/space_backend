@@ -132,7 +132,7 @@ export const updateDevelopmentByProjectId = async (
       return;
     }
 
-    // Definir los campos que son arreglos y que se deben fusionar (concatenar)
+    // Lista de campos que son arreglos y que se actualizarán mediante merge
     const arrayFields = [
       "dataPm",
       "dataDs",
@@ -143,23 +143,33 @@ export const updateDevelopmentByProjectId = async (
       "projectDelivery",
     ];
 
-    // Para poder indexar de forma dinámica el documento, lo convertimos a 'any'
+    // Para indexar dinámicamente el documento, lo convertimos a 'any'
     const dev = development as any;
 
-    // Iteramos sobre las propiedades enviadas en req.body
+    // Iteramos sobre las propiedades enviadas en el body
     for (const key in req.body) {
       if (req.body.hasOwnProperty(key)) {
-        // Si el campo es uno de los que queremos fusionar (y son arreglos)
+        // Si el campo es uno de los que manejamos como arreglo para actualizar
         if (arrayFields.includes(key)) {
-          if (Array.isArray(dev[key]) && Array.isArray(req.body[key])) {
-            // Concatenamos: se preserva el arreglo actual y se agregan los nuevos datos
-            dev[key] = [...dev[key], ...req.body[key]];
+          // Si ya existe al menos un objeto en el arreglo y se envía un arreglo no vacío en el body,
+          // actualizamos el primer objeto haciendo merge (sin perder las propiedades existentes)
+          if (
+            Array.isArray(dev[key]) &&
+            dev[key].length > 0 &&
+            Array.isArray(req.body[key]) &&
+            req.body[key].length > 0
+          ) {
+            // Se utiliza .toObject() en caso de que el subdocumento tenga métodos de Mongoose
+            const currentData = dev[key][0].toObject
+              ? dev[key][0].toObject()
+              : dev[key][0];
+            dev[key][0] = { ...currentData, ...req.body[key][0] };
           } else {
-            // Si no es un arreglo o no existe, se asigna directamente
+            // Si no existe un objeto previo, asignamos lo que viene
             dev[key] = req.body[key];
           }
         } else {
-          // Para los campos que no son arreglos, si el valor existe en el body, se actualiza
+          // Para campos que no son arreglos, se asigna el valor si está definido
           if (req.body[key] !== undefined) {
             dev[key] = req.body[key];
           }
